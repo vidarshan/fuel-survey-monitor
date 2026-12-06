@@ -154,10 +154,16 @@ const mayEdit = (date, r) => {
 
 
 // ---------- data ----------
+let requestsWarned = false;
 async function loadUsers() {
   try { state.me = await api("/me"); } catch { state.me = null; }
   state.users = state.me ? await api("/users") : [];
-  state.requests = isManager() ? await api("/requests") : [];
+  // Pending account requests are optional: if this fails (e.g. migration-006 not applied yet) the rest of the app must still work.
+  state.requests = [];
+  if (isManager()) {
+    try { state.requests = await api("/requests"); }
+    catch (e) { if (!requestsWarned) { requestsWarned = true; toast("Account requests unavailable: " + e.message, 6000); } }
+  }
   $("#who").replaceChildren(...(state.me ? [ic("user"), state.me.name] : []));
 }
 

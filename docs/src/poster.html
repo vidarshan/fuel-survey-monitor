@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Fuel Survey Monitor – Quick Reference</title>
+<style>
+@font-face { font-family:"EMprint"; font-weight:300; src:url("../../public/fonts/EMprint-Light.woff2") format("woff2"); }
+@font-face { font-family:"EMprint"; font-weight:400; src:url("../../public/fonts/EMprint-Regular.woff2") format("woff2"); }
+@font-face { font-family:"EMprint"; font-weight:600; src:url("../../public/fonts/EMprint-Semibold.woff2") format("woff2"); }
+@font-face { font-family:"EMprint"; font-weight:700; src:url("../../public/fonts/EMprint-Bold.woff2") format("woff2"); }
+:root{--red:#D42E12;--blue:#0047BA;--ink:#14201f;--muted:#66767a;--line:#dce2ee;--bg:#f3f5fa}
+@page{size:Letter;margin:0}
+*{box-sizing:border-box}
+html{height:11in;overflow:hidden;font:11pt/1.35 "EMprint",system-ui,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;width:8.5in;height:11in;padding:11mm 13mm 8mm;position:relative;overflow:hidden}
+header{border-bottom:4px solid var(--red);padding-bottom:3mm;margin-bottom:4mm}
+.kick{font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:9.5pt;color:var(--red)}
+h1{margin:0;font-size:31pt;line-height:1.05;font-weight:700;color:var(--blue)}
+h1 span{font-weight:300;color:var(--ink)}
+h2{margin:0 0 2.5mm;font-size:13pt;font-weight:700;color:var(--blue);display:flex;align-items:center;gap:2.5mm}
+h2 i{font-style:normal;background:var(--red);color:#fff;border-radius:50%;width:7mm;height:7mm;display:inline-grid;place-items:center;font-size:11pt}
+.grid{display:grid;grid-template-columns:1fr 50mm;gap:6mm;align-items:start}
+.steps{display:grid;gap:1.6mm;margin:0 0 3mm;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:11mm 1fr;gap:3mm;align-items:center;background:var(--bg);border-radius:3mm;padding:1.6mm 3.5mm}
+.steps li::before{content:counter(s);background:var(--blue);color:#fff;font-weight:700;font-size:15pt;border-radius:50%;width:9mm;height:9mm;display:grid;place-items:center}
+.steps b{font-weight:700}
+.btn{display:inline-block;border:1px solid #c3cbdc;border-radius:2mm;padding:0 2.4mm;font-weight:600;background:#fff;font-size:10pt}
+.btn.p{background:var(--red);border-color:var(--red);color:#fff}
+.tag{display:inline-block;border-radius:99px;padding:0 2.6mm;font-size:9.5pt;font-weight:600;border:1px solid var(--line);background:#fff;white-space:nowrap}
+.tag.open{background:var(--red);color:#fff;border-color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:10pt;margin-bottom:3mm}
+th{text-align:left;background:var(--bg);font-weight:600}
+th,td{border:1px solid var(--line);padding:1.8mm 2.8mm}
+td.t{font-weight:700;white-space:nowrap}
+td,th{white-space:nowrap}
+th,td{padding:1.4mm 2.4mm!important}
+td.t:first-child,th:first-child{width:14mm}
+td.w{white-space:normal}
+.phones{display:grid;gap:4mm}
+.phones figure{margin:0;text-align:center}
+.phones .f{border:1.2px solid #c3cbdc;border-radius:5mm;overflow:hidden;box-shadow:0 1.5mm 4mm rgba(20,32,60,.18);height:46mm}
+.phones img{width:100%;display:block}
+.phones figcaption{font-size:8.5pt;color:var(--muted);margin-top:1.5mm}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin-bottom:4mm}
+.card{border:1px solid var(--line);border-radius:3mm;padding:3.5mm 4mm}
+.legend{display:grid;gap:2mm;font-size:10pt}
+.legend div{display:grid;grid-template-columns:30mm 1fr;gap:2mm;align-items:center}
+ul.rules{margin:0;padding-left:4.5mm;font-size:10.5pt}
+ul.rules li{margin-bottom:1.6mm}
+.help{display:grid;grid-template-columns:1fr 36mm;gap:6mm;align-items:center;background:var(--blue);color:#fff;border-radius:4mm;padding:4mm 6mm}
+.help h3{margin:0 0 1.5mm;font-size:15pt}
+.help p{margin:0 0 1mm;font-size:10.5pt}
+.help .url{font-weight:700;font-size:12pt;letter-spacing:.01em}
+.qr{background:#fff;border-radius:2.5mm;padding:2.5mm}
+.tue{color:var(--red);font-weight:600}
+</style></head><body>
+<header><div class="kick">Quick reference</div><h1>Fuel Survey Monitor <span>· how to use it</span></h1></header>
+
+<div class="grid">
+<div>
+<h2>Confirm a survey</h2>
+<ol class="steps">
+<li><div><b>Log in.</b> Pick your name, enter your 4-digit passcode.</div></li>
+<li><div>On <b>Today</b>, find the survey marked <span class="tag open">Open now</span> and the station you just finished.</div></li>
+<li><div>Tap <span class="btn p">Done</span> next to that station.</div></li>
+<li><div>Read the checklist, then tap <span class="btn p">Confirm done</span>. Your name and the time are saved.</div></li>
+</ol>
+
+<h2>Survey times <span style="font-weight:400;font-size:10pt;color:var(--muted)">(BC time)</span></h2>
+<table>
+<tr><th>Survey</th><th>Window</th><th>Stations</th><th>Fuels</th></tr>
+<tr><td class="t">1</td><td class="t">5:00 – 8:05 AM</td><td>All 3 stations</td><td>Regular</td></tr>
+<tr><td class="t">2</td><td class="t">9:55 AM – 12:05 PM</td><td>All 3 stations</td><td>Regular, Diesel<br><span class="tue">+ Propane on Tuesdays</span></td></tr>
+<tr><td class="t">3</td><td class="t">1:55 – 4:05 PM</td><td>All 3 stations</td><td>Regular</td></tr>
+<tr><td class="t">4</td><td class="t">5:55 – 8:05 PM</td><td>Chevron only</td><td>Regular</td></tr>
+</table>
+</div>
+<div class="phones">
+<figure><div class="f"><img src="../img/e04-today.png" alt=""></div><figcaption>Today: find your survey</figcaption></figure>
+<figure><div class="f"><img src="../img/e06-confirm.png" style="margin-top:-8mm" alt=""></div><figcaption>Check the list, then confirm</figcaption></figure>
+</div>
+</div>
+
+<div class="two">
+<div class="card"><h2 style="font-size:12pt">What the labels mean</h2>
+<div class="legend">
+<div><span class="tag open">Open now</span><span>Do the survey now.</span></div>
+<div><span class="tag">Upcoming</span><span>Window not open yet.</span></div>
+<div><span class="tag">Window closed</span><span>Not confirmed = missed.</span></div>
+<div><span class="btn">Undo</span><span>Remove <b>your own</b> confirmation.</span></div>
+<div><span class="btn">🔒 Locked</span><span>Someone else's. Ask a supervisor.</span></div>
+</div></div>
+<div class="card"><h2 style="font-size:12pt">Good to know</h2>
+<ul class="rules">
+<li>Only confirm when it is <b>truly done</b>: photos, prices and all fuel grades.</li>
+<li>You can change <b>today's</b> surveys only.</li>
+<li>Wrong record, or an earlier day? Ask a <b>supervisor or manager</b>.</li>
+<li>Forgot your passcode? A <b>manager</b> can reset it.</li>
+<li>New here? Tap <b>Request one</b> on the log-in screen and wait for approval.</li>
+</ul></div>
+</div>
+
+<div class="help">
+<div><h3>Open the app on your phone</h3>
+<p>Scan the code, or type the address below. Add it to your home screen to open it like any other app.</p>
+<p class="url">fuel-survey-monitor.pages.dev</p></div>
+<div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" width="100%" class="segno"><path class="qrline" stroke="#14201f" d="M0 0.5h7m2 0h1m1 0h1m3 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m2 0h2m2 0h3m2 0h1m1 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m2 0h1m4 0h4m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h3m1 0h1m2 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m1 0h6m3 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h4m1 0h3m3 0h1m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h3m3 0h1m1 0h2m1 0h1m-21 1h1m2 0h1m1 0h2m1 0h1m1 0h2m4 0h1m2 0h1m1 0h1m1 0h1m-21 1h1m5 0h3m4 0h3m1 0h4m1 0h1m2 0h1m-27 1h1m2 0h2m1 0h1m1 0h1m8 0h1m1 0h2m1 0h4m-25 1h3m3 0h2m3 0h1m1 0h1m2 0h1m3 0h2m1 0h2m-28 1h1m1 0h2m1 0h4m6 0h3m1 0h4m2 0h1m1 0h2m-26 1h1m5 0h1m1 0h1m4 0h1m2 0h1m-14 1h1m2 0h1m1 0h2m7 0h1m1 0h1m1 0h5m-29 1h1m1 0h1m8 0h1m1 0h2m2 0h3m2 0h1m2 0h1m1 0h1m-27 1h1m1 0h1m1 0h2m3 0h1m1 0h3m1 0h2m3 0h1m5 0h1m-27 1h2m1 0h1m3 0h1m7 0h1m1 0h1m3 0h2m1 0h1m2 0h1m-29 1h1m1 0h1m3 0h2m3 0h1m1 0h1m3 0h2m2 0h4m2 0h2m-18 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m4 0h2m-29 1h1m2 0h1m1 0h4m1 0h3m1 0h1m1 0h1m1 0h1m1 0h5m1 0h1m-19 1h1m2 0h1m1 0h1m2 0h1m2 0h2m3 0h1m1 0h3m-29 1h7m2 0h3m1 0h2m1 0h2m2 0h1m1 0h1m1 0h1m2 0h1m-28 1h1m5 0h1m1 0h2m3 0h1m2 0h1m3 0h1m3 0h3m-27 1h1m1 0h3m1 0h1m7 0h1m1 0h2m2 0h5m2 0h2m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h1m2 0h2m1 0h1m1 0h1m1 0h4m-28 1h1m1 0h3m1 0h1m2 0h5m3 0h3m1 0h1m2 0h3m1 0h1m-29 1h1m5 0h1m4 0h1m2 0h2m1 0h1m2 0h2m1 0h2m2 0h1m-28 1h7m1 0h2m2 0h1m1 0h1m2 0h1m2 0h1m1 0h4m1 0h1"/></svg></div>
+</div>
+</body></html>

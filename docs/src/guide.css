@@ -1,0 +1,51 @@
+@font-face { font-family: "EMprint"; font-weight: 300; src: url("../../public/fonts/EMprint-Light.woff2") format("woff2"); }
+@font-face { font-family: "EMprint"; font-weight: 400; src: url("../../public/fonts/EMprint-Regular.woff2") format("woff2"); }
+@font-face { font-family: "EMprint"; font-weight: 600; src: url("../../public/fonts/EMprint-Semibold.woff2") format("woff2"); }
+@font-face { font-family: "EMprint"; font-weight: 700; src: url("../../public/fonts/EMprint-Bold.woff2") format("woff2"); }
+:root { --red:#D42E12; --blue:#0047BA; --ink:#14201f; --muted:#66767a; --line:#dce2ee; --bg:#f3f5fa; --done:#15803d; }
+@page { size: Letter; margin: 16mm 16mm 18mm; }
+* { box-sizing: border-box; }
+html { font: 10.5pt/1.5 "EMprint", system-ui, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; }
+.cover { margin: 0 0 4mm; padding: 0 0 5mm; border-bottom: 3px solid var(--red); }
+.cover .kicker { font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: 9pt; color: var(--red); }
+.cover h1 { font-size: 28pt; line-height: 1.15; margin: 1mm 0 2mm; font-weight: 700; color: var(--blue); }
+.cover .byline { font-size: 10pt; font-weight: 600; color: var(--ink); margin-bottom: 3mm; }
+.cover p { margin: 0; font-weight: 400; font-size: 12pt; color: var(--muted); max-width: 150mm; }
+h2 { font-size: 15pt; font-weight: 700; color: var(--blue); margin: 9mm 0 3mm; padding-bottom: 2mm; border-bottom: 1.5px solid var(--line); break-after: avoid; }
+h2 .n { display: inline-block; background: var(--red); color: #fff; border-radius: 50%; width: 7mm; height: 7mm; line-height: 7mm; text-align: center; font-size: 10.5pt; margin-right: 2.5mm; }
+h3 { font-size: 11pt; font-weight: 600; margin: 4mm 0 1mm; break-after: avoid; }
+p { margin: 0 0 2.5mm; }
+.sec { break-inside: auto; }
+.step { display: grid; grid-template-columns: 1fr 62mm; gap: 8mm; align-items: start; margin: 3mm 0 5mm; break-inside: avoid; }
+.step.two { grid-template-columns: 62mm 62mm; justify-content: center; gap: 10mm; }
+.step.two > div:first-child { grid-column: 1 / -1; }
+.step.noshot { grid-template-columns: 1fr; }
+ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+ol.steps > li { counter-increment: s; position: relative; padding-left: 9mm; margin: 0 0 2.6mm; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: .1em; width: 6mm; height: 6mm; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 600; font-size: 9pt; text-align: center; line-height: 6mm; }
+.shot { margin: 0; text-align: center; }
+.shot .frame { border: 1.2px solid #c3cbdc; border-radius: 5mm; overflow: hidden; box-shadow: 0 1.5mm 4mm rgba(20,32,60,.18); background: #fff; }
+.shot img { display: block; width: 100%; }
+.shot.crop .frame { height: 64mm; }
+.shot.crop img { margin-top: -39mm; }
+.shot.cropb .frame { max-height: 150mm; }
+.shot.cropb img { margin-top: 0; }
+.shot figcaption { font-size: 8pt; color: var(--muted); margin-top: 1.5mm; }
+.tip, .warn { border-radius: 2mm; padding: 2.5mm 3.5mm; margin: 3mm 0; font-size: 10pt; break-inside: avoid; }
+.tip { background: #e8f0fd; border-left: 3px solid var(--blue); }
+.warn { background: #fdeceb; border-left: 3px solid var(--red); }
+.tip b, .warn b { font-weight: 700; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.5pt; break-inside: avoid; }
+th { text-align: left; background: var(--bg); font-weight: 600; }
+th, td { border: 1px solid var(--line); padding: 1.8mm 2.6mm; vertical-align: top; }
+.tag { display: inline-block; border-radius: 99px; padding: 0 2.4mm; font-size: 8.5pt; font-weight: 600; border: 1px solid var(--line); background: #fff; white-space: nowrap; }
+.tag.open { background: var(--red); color: #fff; border-color: var(--red); }
+.tag.sup { background: #f5e4d6; color: #b45309; border-color: #f5e4d6; }
+.tag.mgr { background: #fbe0db; color: var(--red); border-color: #fbe0db; }
+.tag.emp { background: #e8f0fd; color: var(--blue); border-color: #e8f0fd; }
+.btn { display: inline-block; border: 1px solid #c3cbdc; border-radius: 2mm; padding: 0 2.4mm; font-weight: 600; font-size: 9.5pt; background: #fff; }
+.btn.p { background: var(--red); border-color: var(--red); color: #fff; }
+.btn.d { color: #b91c1c; }
+kbd { font-family: inherit; font-weight: 600; }
+.foot { margin-top: 8mm; color: var(--muted); font-size: 8.5pt; border-top: 1px solid var(--line); padding-top: 2mm; }

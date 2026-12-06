@@ -49,3 +49,5 @@ th, td { border: 1px solid var(--line); padding: 1.8mm 2.6mm; vertical-align: to
 .btn.d { color: #b91c1c; }
 kbd { font-family: inherit; font-weight: 600; }
 .foot { margin-top: 8mm; color: var(--muted); font-size: 8.5pt; border-top: 1px solid var(--line); padding-top: 2mm; }
+
+img.strip { display:block; width:100%; margin:1mm 0 3mm; break-inside:avoid; }

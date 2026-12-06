@@ -1,0 +1,99 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face { font-family:"EMprint"; font-weight:400; src:url("../../public/fonts/EMprint-Regular.woff2") format("woff2"); }
+@font-face { font-family:"EMprint"; font-weight:700; src:url("../../public/fonts/EMprint-Bold.woff2") format("woff2"); }
+*{box-sizing:border-box}
+body{margin:0;background:#fff;font-family:"EMprint",sans-serif;color:#14201f}
+.strip{display:grid;grid-template-columns:repeat(3,300px);gap:18px;padding:14px;width:fit-content;background:#fff}
+.p{position:relative;width:300px;height:360px;border:2px solid #c3cbdc;border-radius:22px;background:#f3f5fa;overflow:hidden;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+.num{position:absolute;left:10px;top:10px;width:30px;height:30px;border-radius:50%;background:#0047BA;color:#fff;font:700 17px/30px "EMprint",sans-serif;text-align:center;z-index:5}
+.cap{position:absolute;left:0;right:0;bottom:0;background:#0047BA;color:#fff;font:700 15px/1.25 "EMprint",sans-serif;padding:10px 12px;text-align:center;z-index:5}
+.ring{outline:4px solid #D42E12;outline-offset:3px;border-radius:10px}
+.page{position:absolute;inset:0 0 0 0;display:grid;place-items:center;text-align:center;padding-bottom:150px}
+.page img{width:70px;border-radius:16px;display:block;margin:0 auto 8px}
+.page b{font:700 16px "EMprint",sans-serif;color:#0047BA}
+.dim{background:#9aa3b5}
+/* ios bottom bar */
+.ibar{position:absolute;left:0;right:0;bottom:60px;background:#fff;border-top:1px solid #dde;padding:8px 12px 10px}
+.url{background:#eceef3;border-radius:10px;text-align:center;font-size:13px;padding:7px;color:#444;margin-bottom:12px}
+.tools{display:flex;justify-content:space-around;align-items:center}
+.tools svg{width:26px;height:26px;stroke:#0a6cf0;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sheet{position:absolute;left:0;right:0;bottom:60px;top:56px;background:#f2f2f7;border-radius:16px 16px 0 0;padding:12px}
+.hd{display:flex;gap:10px;align-items:center;font-size:13px;padding-bottom:10px;border-bottom:1px solid #d6d6dc;margin-bottom:8px}
+.hd img{width:36px;border-radius:8px}
+.hd small{display:block;color:#777;font-size:11px}
+.list{background:#fff;border-radius:12px;overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;font-size:14px;border-bottom:1px solid #eee}
+.row:last-child{border:0}
+.row svg{width:20px;height:20px;stroke:#333;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dlg{position:absolute;left:14px;right:14px;top:58px;bottom:76px;background:#fff;border-radius:16px;padding:12px;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.dlgh{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:13px;padding-bottom:10px;border-bottom:1px solid #eee}
+.dlgh span.l{color:#0a6cf0;font-weight:400}.dlgh span.r{color:#0a6cf0;padding:2px 8px}
+.app{display:flex;gap:12px;align-items:center;margin-top:14px}
+.app img{width:60px;border-radius:14px}
+.app small{display:block;color:#777;font-size:11px;margin-top:3px}
+.fld{background:#f2f2f7;border-radius:8px;padding:8px 10px;margin-top:2px;font-size:14px;font-weight:600}
+/* android */
+.abar{position:absolute;left:0;right:0;top:0;background:#fff;padding:46px 10px 10px;display:flex;gap:8px;align-items:center;border-bottom:1px solid #dde}
+.abar .url{flex:1;margin:0;border-radius:20px;text-align:left;padding:8px 12px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{width:34px;height:34px;display:grid;place-items:center;font-size:24px;line-height:1;font-weight:700;color:#333}
+.menu{position:absolute;right:12px;top:60px;width:230px;background:#fff;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.3);padding:6px 0;font-size:14px}
+.menu div{padding:10px 14px}
+.adlg{position:absolute;left:18px;right:18px;top:70px;background:#fff;border-radius:22px;padding:18px;box-shadow:0 6px 22px rgba(0,0,0,.3);font-size:14px}
+.adlg h4{margin:0 0 12px;font:500 17px "Roboto",Arial,sans-serif}
+.btns{display:flex;justify-content:flex-end;gap:16px;margin-top:16px;font-weight:600;color:#1a5fd0}
+.btns span{padding:6px 10px}
+</style></head><body>
+
+<div class="strip" id="ios">
+ <div class="p"><div class="num">1</div>
+  <div class="page"><div><img src="../../public/icons/icon-192.png"><b>Fuel Survey Monitor</b></div></div>
+  <div class="ibar"><div class="url">fuel-survey-monitor.pages.dev</div>
+   <div class="tools">
+    <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+    <svg class="ring" viewBox="0 0 24 24" style="padding:3px;width:36px;height:36px"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 00-1 1v8a1 1 0 001 1h14a1 1 0 001-1v-8a1 1 0 00-1-1h-1"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M5 4h6a2 2 0 012 2v14a2 2 0 00-2-2H5zM19 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z"/></svg>
+    <svg viewBox="0 0 24 24"><rect x="8" y="3" width="13" height="13" rx="2"/><path d="M5 8v11a2 2 0 002 2h11"/></svg>
+   </div></div>
+  <div class="cap">Tap the <u>Share</u> button</div></div>
+
+ <div class="p dim"><div class="num">2</div>
+  <div class="sheet">
+   <div class="hd"><img src="../../public/icons/icon-192.png"><div>Fuel Survey Monitor<small>fuel-survey-monitor.pages.dev</small></div></div>
+   <div class="list">
+    <div class="row">Copy <svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg></div>
+    <div class="row">Add to Bookmarks <svg viewBox="0 0 24 24"><path d="M5 4h6a2 2 0 012 2v14a2 2 0 00-2-2H5zM19 4h-6"/></svg></div>
+    <div class="row ring" style="border-radius:8px;font-weight:700;background:#fff7f5">Add to Home Screen <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg></div>
+    <div class="row">Find on Page <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg></div>
+   </div></div>
+  <div class="cap">Scroll the list and tap <u>Add to Home Screen</u></div></div>
+
+ <div class="p dim"><div class="num">3</div>
+  <div class="dlg">
+   <div class="dlgh"><span class="l">Cancel</span><span>Add to Home Screen</span><span class="r ring">Add</span></div>
+   <div class="app"><img src="../../public/icons/icon-192.png"><div><div class="fld">Fuel Survey Monitor</div><small>fuel-survey-monitor.pages.dev</small></div></div>
+   <p style="color:#777;font-size:11.5px;margin:14px 2px 0">An icon will be added to your Home Screen so you can quickly access this website.</p>
+  </div>
+  <div class="cap">Tap <u>Add</u>. The icon appears on your home screen</div></div>
+</div>
+
+<div class="strip" id="android">
+ <div class="p"><div class="num" style="top:48px;left:10px">1</div>
+  <div class="abar"><div style="width:34px"></div><div class="url">fuel-survey-monitor.pages.dev</div><div class="dots ring">⋮</div></div>
+  <div class="page" style="padding-top:60px;padding-bottom:70px"><div><img src="../../public/icons/icon-192.png"><b>Fuel Survey Monitor</b></div></div>
+  <div class="cap">Tap the <u>menu</u> (three dots) at the top right</div></div>
+
+ <div class="p"><div class="num" style="top:48px">2</div>
+  <div class="abar"><div style="width:34px"></div><div class="url">fuel-survey-monitor.pages.dev</div><div class="dots">⋮</div></div>
+  <div class="menu"><div>New tab</div><div>New Incognito tab</div><div>Bookmarks</div>
+   <div class="ring" style="font-weight:700;background:#fff7f5;margin:2px 6px;padding:10px 8px">Add to Home screen<br><span style="font-weight:400;font-size:12px;color:#666">(or “Install app”)</span></div>
+   <div>Settings</div></div>
+  <div class="cap">Tap <u>Add to Home screen</u> (or <u>Install app</u>)</div></div>
+
+ <div class="p dim"><div class="num">3</div>
+  <div class="adlg"><h4>Add to Home screen</h4>
+   <div class="app" style="margin-top:0"><img src="../../public/icons/icon-192.png"><div><div class="fld" style="background:#eef">Fuel Survey Monitor</div></div></div>
+   <div class="btns"><span>Cancel</span><span class="ring" style="background:#e8f0fd">Add</span></div></div>
+  <div class="cap">Tap <u>Add</u> (or <u>Install</u>). The icon appears on your home screen</div></div>
+</div>
+</body></html>

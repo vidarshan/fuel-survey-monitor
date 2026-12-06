@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fuel Survey Monitor</title>
+  <meta name="theme-color" content="#0047BA">
+  <meta name="color-scheme" content="light dark">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Fuel Survey Monitor</h1>
+    <div class="hdr-actions"><button id="theme" class="chip" type="button" aria-label="Change theme"></button><button id="who" class="chip" type="button"></button></div>
+  </header>
+  <div id="daybar" role="progressbar" aria-label="Today's surveys completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+
+  <nav id="tabs">
+    <button data-tab="today" class="active">Today</button>
+    <button data-tab="history">History</button>
+    <button data-tab="accounts">Accounts</button>
+  </nav>
+
+  <main>
+    <section id="tab-today"></section>
+    <section id="tab-history" hidden></section>
+    <section id="tab-accounts" hidden></section>
+  </main>
+
+  <div id="login" class="overlay" hidden>
+    <form class="sheet" id="login-form" autocomplete="on">
+      <h2>Log in</h2>
+      <select id="login-name" name="username" aria-label="Your name" required></select>
+      <input id="login-pin" type="password" name="password" placeholder="Passcode" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="current-password" required>
+      <p id="login-error" class="login-error" role="alert" hidden></p>
+      <button id="login-ok" class="primary" type="submit">Log in</button>
+      <p class="muted">No account yet? <button type="button" id="show-request" class="linklike">Request one</button></p>
+    </form>
+    <form class="sheet" id="request-form" autocomplete="off" hidden>
+      <h2>Request an account</h2>
+      <input id="req-name" type="text" placeholder="Your full name" maxlength="60" required>
+      <input id="req-pin" type="password" placeholder="Choose a 4-digit passcode" inputmode="numeric" pattern="[0-9]*" maxlength="4" required>
+      <p id="req-msg" class="login-error" role="alert" hidden></p>
+      <button id="req-ok" class="primary" type="submit">Send request</button>
+      <p class="muted">A manager must approve it. Then log in with your name and this passcode. <button type="button" id="hide-request" class="linklike">Back to log in</button></p>
+    </form>
+  </div>
+
+  <div id="confirm" class="overlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-sub" class="muted"></p>
+      <ul id="confirm-list" class="checklist"></ul>
+      <p id="confirm-note" class="late-note" hidden></p>
+      <div class="actions">
+        <button id="confirm-cancel" type="button">Cancel</button>
+        <button id="confirm-ok" class="primary" type="button">Confirm done</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+  <script src="/icons.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

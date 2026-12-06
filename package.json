@@ -1,0 +1,15 @@
+{
+  "name": "fuel-survey-monitor",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "db:init:local": "wrangler d1 execute fuel-survey-db --local --file=schema.sql",
+    "db:init:remote": "wrangler d1 execute fuel-survey-db --remote --file=schema.sql",
+    "dev": "wrangler pages dev",
+    "deploy": "wrangler pages deploy"
+  },
+  "devDependencies": {
+    "lucide-static": "^1.84.0",
+    "wrangler": "^4.0.0"
+  }
+}

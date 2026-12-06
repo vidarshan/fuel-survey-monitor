@@ -1,0 +1,8 @@
+name = "fuel-survey-monitor"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fuel-survey-db"
+database_id = "1600edbd-5406-488e-ae5d-31888c4a0b3f"

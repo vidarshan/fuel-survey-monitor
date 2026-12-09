@@ -1,8 +1,11 @@
-import { json, err, readBody, validRole, validPin, pinError, isManager } from "../_shared.js";
+import { json, err, readBody, validRole, validPin, pinError, isManager, pinInUse, PIN_TAKEN } from "../_shared.js";
 
 export async function onRequestGet({ env }) {
   const { results } = await env.DB.prepare(
-    "SELECT id, name, role, (pin IS NOT NULL) AS has_pin FROM users WHERE active = 1 ORDER BY name COLLATE NOCASE"
+    `SELECT u.id, u.name, u.role, (u.pin IS NOT NULL) AS has_pin,
+       EXISTS (SELECT 1 FROM users o WHERE o.active = 1 AND o.id != u.id AND o.pin = u.pin
+               AND (o.role = 'Manager') = (u.role = 'Manager')) AS dup_pin
+     FROM users u WHERE u.active = 1 ORDER BY u.name COLLATE NOCASE`
   ).all();
   return json(results);
 }
@@ -17,6 +20,7 @@ export async function onRequestPost({ env, request, data }) {
   if (!validRole(role)) return err("Unknown role.");
   if (!validPin(body.pin, role)) return err(pinError(body.pin, role));
 
+  if (await pinInUse(env, body.pin, role)) return err(PIN_TAKEN, 409);
   const dup = await env.DB.prepare(
     "SELECT id FROM users WHERE active = 1 AND lower(name) = lower(?)"
   ).bind(name).first();

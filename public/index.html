@@ -34,8 +34,17 @@
   <div id="login" class="overlay" hidden>
     <form class="sheet" id="login-form" autocomplete="on">
       <h2>Log in</h2>
-      <select id="login-name" name="username" aria-label="Your name" required></select>
-      <input id="login-pin" type="password" name="password" placeholder="Passcode" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="current-password" required>
+      <fieldset class="seg">
+        <legend>Account type</legend>
+        <label class="seg-opt"><input type="radio" name="login-type" value="staff" checked><span>Staff</span></label>
+        <label class="seg-opt"><input type="radio" name="login-type" value="manager"><span>Manager</span></label>
+      </fieldset>
+      <label class="fld"><span>Personal PIN</span>
+        <div class="pin-wrap">
+          <input id="login-pin" type="password" placeholder="Four-digit PIN" aria-label="Personal PIN" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required>
+          <button type="button" id="pin-toggle" class="pin-toggle" aria-label="Show PIN" aria-pressed="false">Show</button>
+        </div>
+      </label>
       <p id="login-error" class="login-error" role="alert" hidden></p>
       <button id="login-ok" class="primary" type="submit">Log in</button>
       <p class="muted">No account yet? <button type="button" id="show-request" class="linklike">Request one</button></p>
@@ -46,7 +55,7 @@
       <input id="req-pin" type="password" placeholder="Choose a 4-digit passcode" inputmode="numeric" pattern="[0-9]*" maxlength="4" required>
       <p id="req-msg" class="login-error" role="alert" hidden></p>
       <button id="req-ok" class="primary" type="submit">Send request</button>
-      <p class="muted">A manager must approve it. Then log in with your name and this passcode. <button type="button" id="hide-request" class="linklike">Back to log in</button></p>
+      <p class="muted">A manager must approve it. Then log in with this passcode. <button type="button" id="hide-request" class="linklike">Back to log in</button></p>
     </form>
   </div>
 

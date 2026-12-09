@@ -2,14 +2,14 @@
 
 PWA for confirming the 4 daily fuel-price surveys. Cloudflare Pages + Pages Functions + D1. No framework, no build step.
 
-- Login: name + passcode (4 digits for everyone). People request their own account on the login screen (name + 4-digit passcode of their choice); a manager approves it (choosing the role) or declines it in the Accounts tab. Managers can also add people directly, reset passcodes, remove accounts and export data. Passcodes don't have to be unique.
+- Login: choose Staff or Manager, then enter your personal 4-digit PIN (no name; PINs must be unique within Staff and within Manager). People request their own account on the login screen (name + 4-digit passcode of their choice); a manager approves it (choosing the role) or declines it in the Accounts tab. Managers can also add people directly, reset passcodes, remove accounts and export data.
 - Three roles: **Employee** (confirms today's surveys, undoes only their own), **Supervisor** (also overrides anyone's record, back to the start of the current Sun–Sat week), **Manager** (overrides any past record and manages accounts/export). Nobody can edit future days.
 - Today: confirm or undo each of the 4 surveys. History: last 21 days (3 weeks). Export: JSON download.
 
 ## Run locally
     npm install
     npm run db:init:local
-    npm run dev            # http://localhost:8788
+    changes to             # http://localhost:8788
 
 ## Deploy (one time)
     npx wrangler login
@@ -27,7 +27,7 @@ Then: Cloudflare dashboard > Pages > fuel-survey-monitor > Settings > Bindings, 
 ## Auth setup (one time per database)
     npx wrangler d1 execute fuel-survey-db --remote --file=migrate-004-auth.sql
     npx wrangler d1 execute fuel-survey-db --remote --file=migrate-005-plain-pin.sql
-Then log in with name `Wasantha` and the master passcode `1717` (creates the Manager account on first use).
+Then log in as Manager with the master passcode `1717` (creates the Manager account on first use).
 The master passcode opens any manager account. Employees cannot use 1717 as their own code.
 
 ## Account requests (one time per database)

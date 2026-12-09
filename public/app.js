@@ -32,7 +32,7 @@ function windowState(slot, date) {
   const sc = SCHEDULE[slot];
   return m < toMin(sc.start) ? "upcoming" : m <= toMin(sc.end) ? "open" : "closed";
 }
-const LS_NAME = "fsm.lastName";
+const LS_TYPE = "fsm.loginType";
 
 const $ = (s) => document.querySelector(s);
 const state = { users: [], requests: [], me: null, today: [], history: [], tab: "today" };
@@ -479,13 +479,16 @@ function renderAccounts() {
     el("button", { class: "primary wide", type: "submit", ...dis }, "Add person"),
     el("p", { class: "muted small-note", style: "margin:0" }, "Managers can add people directly, or approve requests above. Supervisors can override survey records for the current week (Sun–Sat); managers can override any past record."));
 
+  const dupCount = state.users.filter((u) => u.dup_pin).length;
+  const dupNote = dupCount ? el("p", { class: "login-error" }, `${dupCount} accounts share a PIN with someone else and can't log in until it's reset. Use "Reset passcode" on them.`) : null;
   const list = state.users.map((u) =>
     el("div", { class: "card row acct" },
       el("div", {},
         el("span", {}, u.name, state.me?.id === u.id ? el("span", { class: "muted" }, "  (you)") : null),
         el("div", {},
           el("span", { class: `role role-${(u.role || "Employee").toLowerCase()}` }, u.role || "Employee"),
-          u.has_pin ? null : el("span", { class: "role nopin" }, "no passcode"))),
+          u.has_pin ? null : el("span", { class: "role nopin" }, "no passcode"),
+          u.dup_pin ? el("span", { class: "role nopin" }, "PIN shared - reset it") : null)),
       el("div", { class: "btns" },
         el("button", { class: "small", ...dis, onclick: () => resetPin(u) }, "Reset passcode"),
         state.me?.id === u.id ? null : el("button", { class: "small danger", ...dis, onclick: () => removeUser(u) }, "Remove"))));
@@ -503,6 +506,7 @@ function renderAccounts() {
     tzBanner(),
     ...(reqs.length ? [el("h2", { class: "sec" }, `Account requests (${reqs.length})`), ...reqs] : []),
     form,
+    ...(dupNote ? [dupNote] : []),
     ...(list.length ? list : [el("p", { class: "muted" }, "No accounts yet.")]),
     el("p", {}, el("button", { class: "small", onclick: exportData }, "Export all data (JSON)"))
   );
@@ -609,37 +613,31 @@ async function removeUser(u) {
 function exportData() { location.href = "/api/export"; }
 
 // ---------- login ----------
-let loginNamesLoaded = false;
-async function showLogin() {
+function showLogin() {
   $("#login").hidden = false;
-  const sel = $("#login-name");
-  if (!loginNamesLoaded) {
-    loginNamesLoaded = true; // set first so repeated refreshes don't stack requests
-    try {
-      const names = await api("/login");
-      const last = (() => { try { return localStorage.getItem(LS_NAME) || ""; } catch { return ""; } })();
-      sel.replaceChildren(el("option", { value: "", disabled: "", hidden: "" }, "Select your name"),
-        ...names.map((n) => el("option", { value: n }, n)));
-      sel.value = names.includes(last) ? last : "";
-    } catch (e) {
-      loginNamesLoaded = false;
-      const err = $("#login-error"); err.textContent = e.message; err.hidden = false;
-    }
-  }
-  if (!$("#login-pin").matches(":focus") && !sel.matches(":focus")) (sel.value ? $("#login-pin") : sel).focus();
+  try { const t = localStorage.getItem(LS_TYPE); const r = t && document.querySelector(`input[name="login-type"][value="${t}"]`); if (r) r.checked = true; } catch {}
+  if (!$("#login-form").hidden && !$("#login-pin").matches(":focus")) $("#login-pin").focus();
 }
 $("#login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const err = $("#login-error"), btn = $("#login-ok");
   err.hidden = true; btn.disabled = true;
   try {
-    const name = $("#login-name").value;
-    await api("/login", { method: "POST", body: JSON.stringify({ name, pin: $("#login-pin").value }) });
-    try { localStorage.setItem(LS_NAME, name); } catch {}
+    const type = document.querySelector('input[name="login-type"]:checked').value;
+    await api("/login", { method: "POST", body: JSON.stringify({ type, pin: $("#login-pin").value }) });
+    try { localStorage.setItem(LS_TYPE, type); } catch {}
     $("#login-pin").value = "";
     await refresh();
   } catch (ex) { err.textContent = ex.message; err.hidden = false; $("#login-pin").value = ""; $("#login-pin").focus(); }
   btn.disabled = false;
+});
+$("#pin-toggle").addEventListener("click", (e) => {
+  const inp = $("#login-pin"), show = inp.type === "password";
+  inp.type = show ? "text" : "password";
+  e.currentTarget.textContent = show ? "Hide" : "Show";
+  e.currentTarget.setAttribute("aria-label", show ? "Hide PIN" : "Show PIN");
+  e.currentTarget.setAttribute("aria-pressed", String(show));
+  inp.focus();
 });
 // ---- request an account (public) ----
 const showRequest = (on) => { $("#login-form").hidden = on; $("#request-form").hidden = !on; $("#req-msg").hidden = true; if (on) $("#req-name").focus(); };
@@ -662,7 +660,7 @@ $("#login-pin").addEventListener("input", (e) => { e.target.value = e.target.val
 $("#who").addEventListener("click", async () => {
   if (!confirm(`Log out ${state.me?.name || ""}?`)) return;
   try { await api("/logout", { method: "POST" }); } catch {}
-  state.me = null; state.users = []; state.today = []; state.history = []; loginNamesLoaded = false;
+  state.me = null; state.users = []; state.today = []; state.history = [];
   render();
 });
 

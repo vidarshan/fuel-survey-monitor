@@ -1,4 +1,4 @@
-import { json, err, readBody, validRole, validPin, pinError, isManager } from "../../_shared.js";
+import { json, err, readBody, validRole, validPin, pinError, isManager, pinInUse, PIN_TAKEN } from "../../_shared.js";
 
 // POST { role } - managers only: approve, creating the account with the passcode the person chose.
 export async function onRequestPost({ env, request, params, data }) {
@@ -9,6 +9,7 @@ export async function onRequestPost({ env, request, params, data }) {
   const { role = "Employee" } = await readBody(request);
   if (!validRole(role)) return err("Unknown role.");
   if (!validPin(req.pin, role)) return err(pinError(req.pin, role));
+  if (await pinInUse(env, req.pin, role)) return err("That passcode is already used by another account. Decline this request and ask them to pick a different one.", 409);
   const dup = await env.DB.prepare("SELECT 1 FROM users WHERE active = 1 AND lower(name) = lower(?)").bind(req.name).first();
   if (dup) return err("An account with that name already exists.", 409);
   await env.DB.batch([

@@ -1,4 +1,4 @@
-import { json, err, readBody, validPin, pinError, isManager } from "../_shared.js";
+import { json, err, readBody, validPin, pinError, isManager, pinInUse, PIN_TAKEN } from "../_shared.js";
 
 const MAX_PENDING = 50;
 
@@ -9,6 +9,7 @@ export async function onRequestPost({ env, request }) {
   if (!name || name.length > 60) return err("Name must be 1-60 characters.");
   if (!validPin(body.pin, "Employee")) return err(pinError(body.pin, "Employee"));
 
+  if (await pinInUse(env, body.pin, "Employee")) return err(PIN_TAKEN, 409);
   const dup = await env.DB.prepare("SELECT 1 FROM users WHERE active = 1 AND lower(name) = lower(?)").bind(name).first();
   if (dup) return err("An account with that name already exists.", 409);
   const pend = await env.DB.prepare("SELECT 1 FROM account_requests WHERE lower(name) = lower(?)").bind(name).first();

@@ -173,6 +173,19 @@ details.dash .dash-title { font-weight: 600; margin-right: auto; }
 /* ---- Auth ---- */
 body.loggedout header, body.loggedout nav, body.loggedout main, body.loggedout #daybar { visibility: hidden; }
 #login { background: var(--bg); }
+.seg { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.seg legend { padding: 0; margin-bottom: 6px; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.seg-opt { display: block; cursor: pointer; }
+.seg-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.seg-opt span { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; font-weight: 600; background: var(--card); }
+.seg-opt span::before { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--muted); flex: none; }
+.seg-opt input:checked + span { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+.seg-opt input:checked + span::before { border-color: var(--blue); background: radial-gradient(var(--blue) 0 4px, transparent 5px); }
+.seg-opt input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+.pin-wrap { position: relative; }
+.pin-wrap input { padding-right: 76px; }
+.pin-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); min-height: 36px; padding: 0 12px; border: 0; background: none; color: var(--blue); font-weight: 600; cursor: pointer; }
+#login-pin { letter-spacing: .3em; font-weight: 600; text-align: center; }
 .linklike { background: none; border: 0; padding: 0; min-height: 0; color: var(--accent); text-decoration: underline; font: inherit; cursor: pointer; }
 .req-pin { font-variant-numeric: tabular-nums; letter-spacing: .1em; }
 .login-error { margin: 0; color: var(--miss); font-weight: 600; font-size: .92rem; }

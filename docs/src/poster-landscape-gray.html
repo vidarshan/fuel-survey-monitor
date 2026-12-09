@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Fuel Survey Monitor – Quick Reference (landscape)</title>
+<style>
+@font-face { font-family:"EMprint"; font-weight:300; src:url("../../public/fonts/EMprint-Light.woff2") format("woff2"); }
+@font-face { font-family:"EMprint"; font-weight:400; src:url("../../public/fonts/EMprint-Regular.woff2") format("woff2"); }
+@font-face { font-family:"EMprint"; font-weight:600; src:url("../../public/fonts/EMprint-Semibold.woff2") format("woff2"); }
+@font-face { font-family:"EMprint"; font-weight:700; src:url("../../public/fonts/EMprint-Bold.woff2") format("woff2"); }
+:root{--red:#4f4f4f;--blue:#404040;--ink:#1f1f1f;--muted:#727272;--line:#d9d9d9;--bg:#f0f0f0}
+@page{size:8.5in 5.5in;margin:0}
+*{box-sizing:border-box}
+html{width:8.5in;height:5.5in;overflow:hidden;font:9pt/1.3 "EMprint",system-ui,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;width:8.5in;height:5.5in;padding:6mm 9mm 7mm;overflow:hidden;display:flex;flex-direction:column;gap:2.6mm}
+header{border-bottom:3px solid var(--red);padding-bottom:1.6mm}
+.kick{font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:7.5pt;color:var(--red)}
+h1{margin:0;font-size:19pt;line-height:1.05;font-weight:700;color:var(--blue)}
+.sub{font-size:11.5pt;font-weight:300;color:var(--ink);margin-top:.6mm}
+.cols{display:grid;grid-template-columns:1.12fr 1fr;gap:6mm;flex:1;min-height:0}
+.col{display:flex;flex-direction:column;gap:2.2mm;min-height:0}
+h2{margin:0 0 1.4mm;font-size:11pt;font-weight:700;color:var(--blue)}
+h2 small{font-weight:400;font-size:8pt;color:var(--muted)}
+.steps{display:grid;gap:.6mm;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:7mm 1fr;gap:2.4mm;align-items:center;background:var(--bg);border-radius:2.4mm;padding:.5mm 2.6mm}
+.steps li::before{content:counter(s);background:var(--blue);color:#fff;font-weight:700;font-size:10pt;border-radius:50%;width:6.4mm;height:6.4mm;display:grid;place-items:center}
+.btn{display:inline-block;border:1px solid #c4c4c4;border-radius:1.6mm;padding:0 1.8mm;font-weight:600;background:#fff;font-size:8pt}
+.btn.p{background:#111;border-color:#111;color:#fff}
+.tag{display:inline-block;border-radius:99px;padding:0 2mm;font-size:7.8pt;font-weight:600;border:1px solid var(--line);background:#fff;white-space:nowrap}
+.tag.open{background:#111;color:#fff;border-color:#111}
+table{width:100%;border-collapse:collapse;font-size:8.2pt}
+th{text-align:left;background:var(--bg);font-weight:600}
+th,td{border:1px solid var(--line);padding:.5mm 1.8mm;white-space:nowrap}
+td.t{font-weight:700}
+.tue{color:#111;font-weight:700;text-decoration:underline}
+.card{border:1px solid var(--line);border-radius:2.4mm;padding:2mm 3mm}
+.legend{display:grid;gap:.9mm;font-size:8.2pt}
+.legend div{display:grid;grid-template-columns:23mm 1fr;gap:1.5mm;align-items:center}
+ul.rules{margin:0;padding-left:4mm;font-size:8.3pt}
+ul.rules li{margin-bottom:.9mm}
+ul.checks{list-style:none;padding-left:0}
+ul.checks li{position:relative;padding-left:5mm}
+ul.checks li::before{content:"✓";position:absolute;left:0;color:var(--blue);font-weight:700}
+.help{margin-top:auto;display:grid;grid-template-columns:1fr 20mm;gap:4mm;align-items:center;background:var(--blue);color:#fff;border-radius:3mm;padding:2mm 4mm}
+.help h3{margin:0 0 .8mm;font-size:10.5pt}
+.help p{margin:0 0 .6mm;font-size:8pt}
+.help .url{font-weight:700;font-size:8.4pt}
+.qr{background:#fff;border-radius:1.8mm;padding:1.5mm}
+</style></head><body>
+<header><div class="kick">Quick reference</div><h1>Working the till right now?</h1><div class="sub">Log your fuel survey in 4 taps to help us measure the accuracy of pricing surveys.</div></header>
+
+<div class="cols">
+<div class="col">
+<div><h2>Just finished a survey?</h2>
+<ol class="steps">
+<li><div><b>Log in</b> with your name and 4-digit passcode.</div></li>
+<li><div>On <b>Today</b>, find the survey marked <span class="tag open">Open now</span> and your station.</div></li>
+<li><div>Tap <span class="btn p">Done</span> next to that station.</div></li>
+<li><div>Check the list, then tap <span class="btn p">Confirm done</span>. That's it!</div></li>
+</ol></div>
+
+<div><h2>Which surveys are on today? <small>(BC time)</small></h2>
+<table>
+<tr><th>#</th><th>Window</th><th>Stations</th><th>Fuels</th></tr>
+<tr><td class="t">1</td><td class="t">5:00 – 8:05 AM</td><td>All 3</td><td>Regular</td></tr>
+<tr><td class="t">2</td><td class="t">9:55 AM – 12:05 PM</td><td>All 3</td><td>Regular, Diesel <span class="tue">+ Propane Tue</span></td></tr>
+<tr><td class="t">3</td><td class="t">1:55 – 4:05 PM</td><td>All 3</td><td>Regular</td></tr>
+<tr><td class="t">4</td><td class="t">5:55 – 8:05 PM</td><td>Chevron only</td><td>Regular</td></tr>
+</table></div>
+
+<div class="help">
+<div><h3>Go get your phone!</h3>
+<p>Scan the code, or type the address.</p>
+<p class="url">fuel-survey-monitor.pages.dev</p></div>
+<div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" width="100%" class="segno"><path class="qrline" stroke="#14201f" d="M0 0.5h7m2 0h1m1 0h1m3 0h1m1 0h3m2 0h7m-29 1h1m5 0h1m2 0h2m2 0h3m2 0h1m1 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m2 0h1m4 0h4m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h3m1 0h1m2 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m1 0h6m3 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h4m1 0h3m3 0h1m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h3m3 0h1m1 0h2m1 0h1m-21 1h1m2 0h1m1 0h2m1 0h1m1 0h2m4 0h1m2 0h1m1 0h1m1 0h1m-21 1h1m5 0h3m4 0h3m1 0h4m1 0h1m2 0h1m-27 1h1m2 0h2m1 0h1m1 0h1m8 0h1m1 0h2m1 0h4m-25 1h3m3 0h2m3 0h1m1 0h1m2 0h1m3 0h2m1 0h2m-28 1h1m1 0h2m1 0h4m6 0h3m1 0h4m2 0h1m1 0h2m-26 1h1m5 0h1m1 0h1m4 0h1m2 0h1m-14 1h1m2 0h1m1 0h2m7 0h1m1 0h1m1 0h5m-29 1h1m1 0h1m8 0h1m1 0h2m2 0h3m2 0h1m2 0h1m1 0h1m-27 1h1m1 0h1m1 0h2m3 0h1m1 0h3m1 0h2m3 0h1m5 0h1m-27 1h2m1 0h1m3 0h1m7 0h1m1 0h1m3 0h2m1 0h1m2 0h1m-29 1h1m1 0h1m3 0h2m3 0h1m1 0h1m3 0h2m2 0h4m2 0h2m-18 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m4 0h2m-29 1h1m2 0h1m1 0h4m1 0h3m1 0h1m1 0h1m1 0h1m1 0h5m1 0h1m-19 1h1m2 0h1m1 0h1m2 0h1m2 0h2m3 0h1m1 0h3m-29 1h7m2 0h3m1 0h2m1 0h2m2 0h1m1 0h1m1 0h1m2 0h1m-28 1h1m5 0h1m1 0h2m3 0h1m2 0h1m3 0h1m3 0h3m-27 1h1m1 0h3m1 0h1m7 0h1m1 0h2m2 0h5m2 0h2m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h1m2 0h2m1 0h1m1 0h1m1 0h4m-28 1h1m1 0h3m1 0h1m2 0h5m3 0h3m1 0h1m2 0h3m1 0h1m-29 1h1m5 0h1m4 0h1m2 0h2m1 0h1m2 0h2m1 0h2m2 0h1m-28 1h7m1 0h2m2 0h1m1 0h1m2 0h1m2 0h1m1 0h4m1 0h1"/></svg></div>
+</div>
+</div>
+
+<div class="col">
+<div class="card"><h2>What do the labels mean?</h2>
+<div class="legend">
+<div><span class="tag open">Open now</span><span>Go for it. Do the survey now.</span></div>
+<div><span class="tag">Upcoming</span><span>Not open yet. Hang tight.</span></div>
+<div><span class="tag">Window closed</span><span>Not confirmed = missed.</span></div>
+<div><span class="btn">Undo</span><span>Take back <b>your own</b> confirmation.</span></div>
+<div><span class="btn">🔒 Locked</span><span>Someone else's. Ask a supervisor.</span></div>
+</div></div>
+
+<div class="card"><h2>Oops, or need a hand?</h2>
+<ul class="rules">
+<li><b>Tapped the wrong one?</b> Tap <b>Undo</b>. You can change <b>today's</b> surveys only.</li>
+<li><b>Need to fix an earlier day?</b> Ask a <b>supervisor or manager</b>.</li>
+<li><b>Forgot your passcode?</b> A <b>manager</b> can reset it.</li>
+<li><b>New here?</b> Tap <b>Request one</b> on the log-in screen.</li>
+</ul></div>
+
+<div class="card"><h2>Quick check before you tap</h2>
+<ul class="rules checks">
+<li>Done inside the survey window</li>
+<li>Photos attached and visible</li>
+<li>Station info and prices look right</li>
+<li>Every fuel grade is done</li>
+</ul></div>
+</div>
+</div>
+</body></html>

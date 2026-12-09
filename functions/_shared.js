@@ -66,6 +66,17 @@ export const pinError = (pin, role) =>
   role !== "Manager" && pin === MASTER_PIN ? "That passcode is reserved. Pick another 4-digit code." : `${role} passcode must be exactly 4 digits.`;
 export const validPin = (pin, role) =>
   typeof pin === "string" && /^\d{4}$/.test(pin) && (role === "Manager" || pin !== MASTER_PIN);
+// Login is by account type + passcode (no name), so a passcode must be unique within its type:
+// "staff" = Employee + Supervisor, "manager" = Manager.
+export const loginGroup = (role) => (role === "Manager" ? ["Manager"] : ["Employee", "Supervisor"]);
+export async function pinInUse(env, pin, role, excludeId = 0) {
+  const g = loginGroup(role);
+  const row = await env.DB.prepare(
+    `SELECT 1 FROM users WHERE active = 1 AND pin = ? AND id != ? AND role IN (${g.map(() => "?").join(",")}) LIMIT 1`
+  ).bind(pin, excludeId, ...g).first();
+  return !!row;
+}
+export const PIN_TAKEN = "That passcode is already used by someone else. Pick a different 4-digit code.";
 export const MAX_ATTEMPTS = 5;
 export const LOCK_MINUTES = 15;
 const SESSION_MAX_AGE = 400 * 86400; // browsers cap cookie lifetime at ~400 days; effectively "stay logged in"

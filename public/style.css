@@ -25,7 +25,7 @@
 body {
   margin: 0; background: var(--bg); color: var(--text);
   font: 16px/1.4 "EMprint", system-ui, -apple-system, "Segoe UI", sans-serif;
-  padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+  padding: 0 16px env(safe-area-inset-bottom);
   max-width: 560px; margin-inline: auto;
 }
 header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 0 8px; }
@@ -161,7 +161,7 @@ nav button { padding-inline: 8px; font-size: .92rem; }
 
 
 /* ---- Auth ---- */
-body.loggedout header, body.loggedout nav, body.loggedout main { visibility: hidden; }
+body.loggedout #topbar, body.loggedout header, body.loggedout nav, body.loggedout main { visibility: hidden; }
 #login { background: var(--bg); }
 .seg { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .seg legend { padding: 0; margin-bottom: 6px; font-size: .8rem; font-weight: 600; color: var(--muted); }
@@ -272,7 +272,7 @@ button.nlink.n-done b { color: var(--done); } button.nlink.n-miss b { color: var
 #n-opts { display: grid; gap: 10px; }
 #n-opts.off { opacity: .55; }
 #n-hint { margin: 0; font-size: .88rem; }
-#logout { border-top: 0; display: inline-flex; align-items: center; justify-content: center; gap: 0; }
+#logout { display: inline-flex; align-items: center; justify-content: center; gap: 0; min-height: 48px; }
 
 /* Survey that is open right now: stands out from the others */
 .card.slot-open {
@@ -418,3 +418,9 @@ html.modal-open, body.modal-open { overflow: hidden; }
 }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: .6; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .me-sheet { animation: none; transition: none; } }
+
+/* ---- Pinned top bar: title/account row and the Today / History / Accounts tabs stay put while the page scrolls ---- */
+#topbar { position: sticky; top: 0; z-index: 4; background: var(--bg); padding-top: env(safe-area-inset-top); }
+#topbar nav#tabs { margin: 0; }
+main { padding-top: 14px; }
+#logout { border: 1.5px solid color-mix(in srgb, var(--miss) 60%, transparent); background: color-mix(in srgb, var(--miss) 8%, var(--card)); }

@@ -256,6 +256,22 @@ function heroEl(date, done, total) {
         `Week ${weekPct}%`, ic(dashOpen ? "chevron-up" : "chevron-down"))));
 }
 
+// Circular progress for a survey card: arc = confirmed / required stations, count in the middle.
+function progressRing(n, total) {
+  const R = 20, C = 2 * Math.PI * R;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 48 48");
+  svg.setAttribute("aria-hidden", "true");
+  for (const cls of ["ring-track", "ring-arc"]) {
+    const c = document.createElementNS(NS, "circle");
+    c.setAttribute("class", cls); c.setAttribute("cx", "24"); c.setAttribute("cy", "24"); c.setAttribute("r", String(R));
+    if (cls === "ring-arc") { c.setAttribute("stroke-dasharray", String(C)); c.setAttribute("stroke-dashoffset", String(C * (1 - (total ? n / total : 0)))); }
+    svg.append(c);
+  }
+  return el("span", { class: `ring ${n === total ? "full" : ""}`, role: "img", "aria-label": `${n} of ${total} confirmed` }, svg, el("b", {}, `${n}/${total}`));
+}
+
 function renderToday() {
   const root = $("#tab-today");
   const date = bcToday();
@@ -281,7 +297,7 @@ function renderToday() {
           el("div", { class: "slot-head" },
             el("div", { class: "slot-title" }, el("strong", {}, `Survey ${slot}`), el("span", { class: `win win-${ws}` }, wsLabel)),
             el("div", { class: "muted" }, `${fmt12(sc.start)} – ${fmt12(sc.end)}`)),
-          el("span", { class: "progress" }, `${n} / ${sts.length}`)),
+          progressRing(n, sts.length)),
         el("div", { class: "fuels" }, fuelsFor(slot, date).map((f) => el("span", { class: `fuel fuel-${f.toLowerCase()}` }, f))),
         fuelsFor(slot, date).includes("Propane") ? el("div", { class: "propane-note" }, ic("flame"), "Tuesday: Propane must be surveyed in this survey as well.") : null,
         ...sts.map((st) => {

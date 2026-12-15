@@ -47,11 +47,12 @@ async function sendPush(env, sub, payload, ttl) {
     headers: {
       Authorization: await vapidHeader(env, sub.endpoint),
       "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream",
-      TTL: String(Math.max(60, ttl)), Urgency: "high", Topic: `survey-${payload.slot}-${payload.kind}`,
+      TTL: String(Math.max(60, ttl)), Urgency: "high", // no Topic header: Apple rejects topics whose length is not valid base64url (e.g. 13 chars)
     },
     body: await encrypt(sub, JSON.stringify(payload)),
   });
   if (res.status === 404 || res.status === 410) await env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint = ?").bind(sub.endpoint).run();
+  if (!res.ok) console.log(`push failed ${res.status} ${new URL(sub.endpoint).host}: ${(await res.text()).slice(0, 200)}`);
   return res.ok;
 }
 
@@ -97,7 +98,9 @@ async function run(env) {
     for (const [userId, devices] of byUser) {
       const claim = await env.DB.prepare("INSERT OR IGNORE INTO push_log (date, slot, kind, user_id) VALUES (?, ?, ?, ?)").bind(date, slot, kind, userId).run();
       if (!claim.meta.changes) continue;
-      await Promise.all(devices.map((d) => sendPush(env, d, payload, (end - min) * 60).catch(() => false)));
+      const oks = await Promise.all(devices.map((d) => sendPush(env, d, payload, (end - min) * 60).catch((e) => (console.log("push error", String(e)), false))));
+      // Nothing delivered (and no device was dropped as gone): release the claim so the next 5-minute tick retries.
+      if (!oks.some(Boolean)) await env.DB.prepare("DELETE FROM push_log WHERE date = ? AND slot = ? AND kind = ? AND user_id = ?").bind(date, slot, kind, userId).run();
     }
   }
 }

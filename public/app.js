@@ -402,7 +402,29 @@ function dashboardEl() {
   return dashOpen ? el("div", { class: "dash-panel" }, content) : document.createDocumentFragment();
 }
 
-const openDays = new Set(); // days the user expanded; remembered across the periodic re-render
+// History: one card per week. Per-survey bars on top, then a strip of seven day dots; tapping a day
+// opens that day's detail inline under the strip (one open day per week, remembered across re-renders).
+const histSel = {}; // week start -> selected date
+const DAY_LETTER = ["S", "M", "T", "W", "T", "F", "S"];
+
+function dayDetail(date, rec, today) {
+  return el("div", { class: "day-detail" },
+    el("div", { class: "dd-title" }, date === today ? `Today · ${fmtDay(date)}` : fmtDay(date)),
+    ...SLOTS.map((slot) => el("div", { class: "hd-slot" },
+      el("div", { class: "hd-title" }, `Survey ${slot}`, el("span", { class: "muted" }, `  ${fmt12(SCHEDULE[slot].start)} – ${fmt12(SCHEDULE[slot].end)} · ${fuelsFor(slot, date).join(", ")}`)),
+      ...stationsFor(slot).map((st) => {
+        const r = rec.get(`${date}|${slot}|${st.id}`);
+        return el("div", { class: "hd-line" },
+          el("span", { class: r ? "status-done" : date < today ? "status-missed" : "status-pending" }, r ? ic("check") : date < today ? ic("x") : "·"),
+          el("span", {}, st.name),
+          el("span", { class: "muted hd-who" }, r ? `${r.user_name} · ${fmtTime(r.confirmed_at)}` : date < today ? "Not confirmed" : "Pending"),
+          date !== today && mayEdit(date, r)
+            ? el("button", { class: `small hd-act${r ? "" : " primary"}`, ...(canEdit() ? {} : { disabled: "" }),
+                onclick: () => (r ? undo(date, slot, st) : confirmSlot(date, slot, st)) }, r ? "Undo" : "Done")
+            : null);
+      }))));
+}
+
 function renderHistory() {
   const root = $("#tab-history");
   const today = bcToday();
@@ -413,53 +435,58 @@ function renderHistory() {
 
   for (let w = 0; w <= HISTORY_WEEKS_BACK; w++) {
     const ws = addDays(thisWeek, -7 * w);
-    const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(ws, i)).filter((d) => d <= today).reverse();
-    let need = 0, got = 0;
-    const dayEls = days.map((date) => {
-      const pills = SLOTS.map((slot) => {
-        const sts = stationsFor(slot);
-        const n = sts.filter((st) => rec.has(`${date}|${slot}|${st.id}`)).length;
-        need += sts.length; got += n;
-        const full = n === sts.length;
-        const state_ = full ? "done" : date < today ? "missed" : n ? "partial" : "pending";
-        const label = full ? ic("check") : n ? `${n}/${sts.length}` : date < today ? ic("x") : "·";
-        return el("span", { class: `pill ${state_}`, title: `Survey ${slot}` }, el("b", {}, `S${slot}`), label);
+    const sv = SLOTS.map(() => ({ done: 0, missed: 0, need: 0 })); // per survey, days up to today only
+    const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(ws, i)).map((date) => {
+      if (date > today) return { date, future: true };
+      let total = 0, done = 0, missed = 0;
+      SLOTS.forEach((slot, i) => {
+        for (const st of stationsFor(slot)) {
+          total++; sv[i].need++;
+          if (rec.has(`${date}|${slot}|${st.id}`)) { done++; sv[i].done++; }
+          else if (windowState(slot, date) === "closed") { missed++; sv[i].missed++; }
+        }
       });
-      const detail = SLOTS.map((slot) => el("div", { class: "hd-slot" },
-        el("div", { class: "hd-title" }, `Survey ${slot}`, el("span", { class: "muted" }, `  ${fmt12(SCHEDULE[slot].start)} – ${fmt12(SCHEDULE[slot].end)} · ${fuelsFor(slot, date).join(", ")}`)),
-        ...stationsFor(slot).map((st) => {
-          const r = rec.get(`${date}|${slot}|${st.id}`);
-          return el("div", { class: "hd-line" },
-            el("span", { class: r ? "status-done" : date < today ? "status-missed" : "status-pending" }, r ? ic("check") : date < today ? ic("x") : "·"),
-            el("span", {}, st.name),
-            el("span", { class: "muted hd-who" }, r ? `${r.user_name} · ${fmtTime(r.confirmed_at)}` : date < today ? "Not confirmed" : "Pending"),
-            date !== today && mayEdit(date, r)
-              ? el("button", { class: `small hd-act${r ? "" : " primary"}`, ...(canEdit() ? {} : { disabled: "" }),
-                  onclick: () => (r ? undo(date, slot, st) : confirmSlot(date, slot, st)) }, r ? "Undo" : "Done")
-              : null);
-        })));
-      const d = el("details", { class: "day" },
-        el("summary", {}, el("span", { class: "day-name" }, date === today ? "Today" : fmtDay(date)), el("span", { class: "pills" }, pills)),
-        el("div", { class: "day-body" }, detail));
-      d.open = openDays.has(date);
-      d.addEventListener("toggle", () => { d.open ? openDays.add(date) : openDays.delete(date); });
-      return d;
+      return { date, total, done, status: done === total ? "done" : done ? "partial" : missed ? "missed" : "pending" };
+    });
+    const need = sv.reduce((n, x) => n + x.need, 0), got = sv.reduce((n, x) => n + x.done, 0);
+    const pct = need ? Math.round((got / need) * 100) : 0;
+    stats.push({ ws, w, got, need, pct });
+
+    const svRows = SLOTS.map((slot, i) => {
+      const x = sv[i], p = (n) => (x.need ? (n / x.need) * 100 : 0);
+      return el("div", { class: "sv-row" },
+        el("span", { class: "sv-l" }, `Survey ${slot}`),
+        el("div", { class: "sv-track", title: `Survey ${slot}: ${x.done} of ${x.need} confirmed${x.missed ? `, ${x.missed} missed` : ""}` },
+          x.done ? el("i", { class: "d", style: `width:${p(x.done)}%` }) : null,
+          x.missed ? el("i", { class: "m", style: `width:${p(x.missed)}%` }) : null),
+        el("span", { class: "sv-n" }, `${x.done}/${x.need}`));
+    });
+
+    const dots = days.map((d) => {
+      const dt = new Date(d.date + "T12:00:00Z");
+      const letter = el("span", { class: "dl" }, DAY_LETTER[dt.getUTCDay()]);
+      const num = String(dt.getUTCDate());
+      if (d.future) return el("div", { class: "dayb is-future", "aria-hidden": "true" }, letter, el("span", { class: "dc future" }, num));
+      const sel = histSel[ws] === d.date;
+      return el("button", {
+        type: "button", class: `dayb${sel ? " sel" : ""}${d.date === today ? " is-today" : ""}`, "aria-pressed": String(sel),
+        "aria-label": `${fmtDay(d.date)}: ${d.done} of ${d.total} surveys confirmed`, title: `${fmtDay(d.date)}: ${d.done} of ${d.total}`,
+        onclick: () => { histSel[ws] = sel ? null : d.date; renderHistory(); } },
+        letter, el("span", { class: `dc ${d.status}` }, num));
     });
 
     const complete = addDays(ws, 6) < today; // the whole Sun-Sat week is in the past
-    const pct = need ? Math.round((got / need) * 100) : 0;
-    stats.push({ ws, w, got, need, pct });
+    const range = `${fmtShort(ws)} – ${fmtShort(addDays(ws, 6))}`;
+    const open = histSel[ws] && histSel[ws] <= today ? histSel[ws] : null;
     weeks.push(el("div", { class: "card week" },
       el("div", { class: "week-head" },
-        el("div", {}, el("strong", {}, w === 0 ? "This week" : `${fmtShort(ws)} – ${fmtShort(addDays(ws, 6))}`),
-          el("div", { class: "muted" }, w === 0 ? `${fmtShort(ws)} – ${fmtShort(addDays(ws, 6))}` : `${got} of ${need} surveys · ${pct}%`)),
-        complete
-          ? el("button", { class: "small", type: "button", onclick: (e) => downloadWeek(ws, e.currentTarget) }, ic("download"), "Report")
-          : el("span", { class: "muted small-note" }, `${got} / ${need} · ${pct}%`)),
-      el("div", { class: "bar", role: "progressbar", "aria-valuenow": String(pct), "aria-valuemin": "0", "aria-valuemax": "100" },
-        el("i", { style: `width:${pct}%` })),
-      w === 0 ? el("p", { class: "muted small-note", style: "margin:6px 0 0" }, "Report is available once the week (Sun–Sat) is complete.") : null,
-      ...dayEls));
+        el("div", {},
+          el("strong", {}, w === 0 ? "This week" : range),
+          el("div", { class: "muted small-note" }, `${w === 0 ? range + " · " : ""}${got} of ${need} surveys · ${pct}%`)),
+        complete ? el("button", { class: "small", type: "button", onclick: (e) => downloadWeek(ws, e.currentTarget) }, ic("download"), "Report") : null),
+      el("div", { class: "sv-rows" }, svRows),
+      el("div", { class: "dots" }, dots),
+      open ? dayDetail(open, rec, today) : null));
   }
   root.replaceChildren(historyHero(stats), ...weeks);
 }

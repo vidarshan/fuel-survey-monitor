@@ -94,6 +94,23 @@ function tzBanner() {
     "Change the device time zone to Vancouver / Pacific to confirm surveys.");
 }
 
+// One-time "new feature" card for notifications. Remembered per device; hidden once dismissed or once
+// notifications are switched on. (Temporary: delete this function, its call in renderToday and .promo CSS later.)
+const PROMO_KEY = "fsm.promo.notify";
+const promoSeen = () => { try { return localStorage.getItem(PROMO_KEY) === "1"; } catch { return true; } };
+function dismissPromo() { try { localStorage.setItem(PROMO_KEY, "1"); } catch {} renderToday(); }
+function notifyPromo() {
+  if (!state.me || promoSeen()) return document.createDocumentFragment(); // not null: replaceChildren(null) would print "null"
+  return el("div", { class: "promo", role: "region", "aria-label": "New feature" },
+    el("div", { class: "promo-ic" }, ic("bell")),
+    el("div", { class: "promo-body" },
+      el("div", {}, el("span", { class: "promo-new" }, "New"), el("strong", {}, "Survey notifications")),
+      el("p", {}, "Get a push when a survey opens or is about to close. Choose your own days and surveys."),
+      el("div", { class: "promo-actions" },
+        el("button", { class: "primary small", type: "button", onclick: () => { dismissPromo(); openAccount(); } }, "Set up"),
+        el("button", { class: "small", type: "button", onclick: dismissPromo }, "Not now"))));
+}
+
 // Weeks start on SUNDAY (Sun-Sat), app-wide: dashboard, history, weekly reports.
 const WEEK_STARTS_ON = 0; // 0 = Sunday
 const weekStart = (iso) => addDays(iso, -((new Date(iso + "T12:00:00Z").getUTCDay() - WEEK_STARTS_ON + 7) % 7));
@@ -164,7 +181,7 @@ async function loadUsers() {
     try { state.requests = await api("/requests"); }
     catch (e) { if (!requestsWarned) { requestsWarned = true; toast("Account requests unavailable: " + e.message, 6000); } }
   }
-  $("#who").replaceChildren(...(state.me ? [ic("user"), state.me.name] : []));
+  $("#account").replaceChildren(...(state.me ? [ic("user"), el("span", { class: "acct-name" }, state.me.name), ic("chevron-down")] : []));
 }
 
 async function loadSurveys() {
@@ -188,7 +205,8 @@ async function refresh() {
 function render() {
   const out = !state.me;
   document.body.classList.toggle("loggedout", out);
-  $("#who").hidden = out;
+  $("#account").hidden = out;
+  $("#theme").hidden = !out;
   document.querySelector('#tabs [data-tab="accounts"]').hidden = !isManager();
   if (out) { showLogin(); return; }
   $("#login").hidden = true;
@@ -198,35 +216,71 @@ function render() {
   if (isManager()) renderAccounts();
 }
 
+const fmtDur = (min) => (min >= 60 ? `${Math.floor(min / 60)}h ${min % 60}m` : `${Math.max(min, 1)}m`);
+
+// Summary card at the top of Today: date + live BC clock, today's progress (one bar per survey),
+// what is happening next, and the "This week" link that opens the weekly dashboard.
+function heroEl(date, done, total) {
+  const nowMin = bcClock().min;
+  const count = state.today.length;
+  const week = weekStats(weekStart(date));
+  const weekPct = week.required ? Math.round((week.completed / week.required) * 100) : 0;
+
+  const segs = SLOTS.map((slot) => {
+    const sts = stationsFor(slot);
+    const n = sts.filter((st) => done.has(`${slot}|${st.id}`)).length;
+    const ws = windowState(slot, date);
+    return el("div", { class: `seg-bar ${ws === "open" ? "is-open" : ""}`, title: `Survey ${slot}: ${n} of ${sts.length} confirmed` },
+      el("div", { class: "seg-track" }, el("i", { class: n === sts.length ? "full" : "", style: `width:${(n / sts.length) * 100}%` })),
+      el("span", {}, `S${slot}`));
+  });
+
+  let next;
+  const open = SLOTS.find((sl) => windowState(sl, date) === "open");
+  const upcoming = SLOTS.find((sl) => windowState(sl, date) === "upcoming");
+  if (count >= total) next = ["All of today's surveys are done.", "done"];
+  else if (open) next = [`Survey ${open} closes in ${fmtDur(toMin(SCHEDULE[open].end) - nowMin)}`, "open"];
+  else if (upcoming) next = [`Next: Survey ${upcoming} opens in ${fmtDur(toMin(SCHEDULE[upcoming].start) - nowMin)}`, ""];
+  else next = ["Today's survey windows are closed.", ""];
+
+  return el("div", { class: "hero card" },
+    el("div", { class: "hero-top" },
+      el("div", {}, el("strong", { class: "hero-date" }, fmtDay(date)), el("div", { class: "muted" }, "BC time")),
+      el("span", { class: "hero-clock bc-clock" }, fmtClock())),
+    el("div", { class: "hero-prog" },
+      el("span", {}, el("b", {}, String(count)), ` / ${total} done today`)),
+    el("div", { class: "seg-bars" }, segs),
+    el("div", { class: "hero-foot" },
+      el("span", { class: `hero-next ${next[1]}` }, next[0]),
+      el("button", { class: "chip small hero-week", type: "button", "aria-expanded": String(dashOpen),
+        onclick: () => { dashOpen = !dashOpen; renderToday(); } },
+        `This week ${weekPct}%`, ic(dashOpen ? "chevron-up" : "chevron-down"))));
+}
+
 function renderToday() {
   const root = $("#tab-today");
   const date = bcToday();
   const editable = canEdit();
   const done = new Map(state.today.map((r) => [`${r.slot}|${r.station}`, r]));
   const total = SLOTS.reduce((n, sl) => n + stationsFor(sl).length, 0);
-  const pct = Math.round((state.today.length / total) * 100);
-  const bar = $("#daybar");
-  bar.setAttribute("aria-valuenow", String(pct));
-  bar.title = `${state.today.length} of ${total} surveys done today`;
-  bar.firstElementChild.style.width = `${pct}%`;
 
   root.replaceChildren(
     tzBanner(),
+    notifyPromo(),
+    heroEl(date, done, total),
     dashboardEl(),
-    el("div", { class: "date-head" },
-      el("div", {}, el("strong", {}, fmtDay(date)), el("div", { class: "muted" }, "BC time ", el("span", { class: "bc-clock" }, fmtClock()))),
-      el("span", { class: "progress" }, `${state.today.length} / ${total} done`)
-    ),
-    ...SLOTS.map((slot) => {
+    // The survey that is open right now goes first; the rest stay in order (Array.sort is stable).
+    ...[...SLOTS].sort((a, b) => (windowState(b, date) === "open") - (windowState(a, date) === "open")).map((slot) => {
       const sc = SCHEDULE[slot];
       const ws = windowState(slot, date);
       const wsLabel = { open: "Open now", upcoming: "Upcoming", closed: "Window closed" }[ws];
       const sts = stationsFor(slot);
       const n = sts.filter((st) => done.has(`${slot}|${st.id}`)).length;
-      return el("div", { class: `card slot-${ws}` },
+      // Open card: a gentle pulsing glow. The negative delay keeps the pulse in phase when the card is re-rendered each minute.
+      return el("div", { class: `card slot-${ws}`, ...(ws === "open" ? { style: `animation-delay:-${Date.now() % 2800}ms` } : {}) },
         el("div", { class: "row" },
-          el("div", {},
-            el("strong", {}, `Survey ${slot}`), el("span", { class: `win win-${ws}` }, wsLabel),
+          el("div", { class: "slot-head" },
+            el("div", { class: "slot-title" }, el("strong", {}, `Survey ${slot}`), el("span", { class: `win win-${ws}` }, wsLabel)),
             el("div", { class: "muted" }, `${fmt12(sc.start)} – ${fmt12(sc.end)}`)),
           el("span", { class: "progress" }, `${n} / ${sts.length}`)),
         el("div", { class: "fuels" }, fuelsFor(slot, date).map((f) => el("span", { class: `fuel fuel-${f.toLowerCase()}` }, f))),
@@ -269,7 +323,7 @@ function weekStats(ws) {
   return { required, completed: done.length, missed: missed.length, done, missedList: missed };
 }
 
-let dashOpen = false; // collapsed by default; remembered across re-renders
+let dashOpen = false; // weekly dashboard panel, closed by default; remembered across re-renders
 let dashSel = null;   // { ws, kind: "completed" | "missed" } - which list is expanded
 function toggleSel(ws, kind) {
   dashSel = dashSel && dashSel.ws === ws && dashSel.kind === kind ? null : { ws, kind };
@@ -344,14 +398,8 @@ function dashboardEl() {
     ...past,
     el("p", { class: "muted small-note" }, "Tap Completed or Missed to see which surveys, with the day and time. Missed = not confirmed after its survey window closed. Weeks run Sunday–Saturday (BC time).")
   ];
-  const d = el("details", { class: "dash" },
-    el("summary", {},
-      el("span", { class: "dash-title" }, ic("chart-column"), "Weekly dashboard"),
-      el("span", { class: "muted" }, `${pctOf(cur.completed, cur.required)}% · ${cur.completed}/${cur.required}`)),
-    el("div", { class: "dash-body" }, content));
-  d.open = dashOpen;
-  d.addEventListener("toggle", () => { dashOpen = d.open; });
-  return d;
+  // Opened/closed from the "This week" button in the summary card above (heroEl).
+  return dashOpen ? el("div", { class: "dash-panel" }, content) : document.createDocumentFragment();
 }
 
 const openDays = new Set(); // days the user expanded; remembered across the periodic re-render
@@ -361,6 +409,7 @@ function renderHistory() {
   const thisWeek = weekStart(today);
   const rec = new Map(state.history.map((r) => [`${r.date}|${r.slot}|${r.station}`, r]));
   const weeks = [];
+  const stats = []; // per-week totals for the summary card
 
   for (let w = 0; w <= HISTORY_WEEKS_BACK; w++) {
     const ws = addDays(thisWeek, -7 * w);
@@ -399,6 +448,7 @@ function renderHistory() {
 
     const complete = addDays(ws, 6) < today; // the whole Sun-Sat week is in the past
     const pct = need ? Math.round((got / need) * 100) : 0;
+    stats.push({ ws, w, got, need, pct });
     weeks.push(el("div", { class: "card week" },
       el("div", { class: "week-head" },
         el("div", {}, el("strong", {}, w === 0 ? "This week" : `${fmtShort(ws)} – ${fmtShort(addDays(ws, 6))}`),
@@ -411,7 +461,26 @@ function renderHistory() {
       w === 0 ? el("p", { class: "muted small-note", style: "margin:6px 0 0" }, "Report is available once the week (Sun–Sat) is complete.") : null,
       ...dayEls));
   }
-  root.replaceChildren(...weeks);
+  root.replaceChildren(historyHero(stats), ...weeks);
+}
+
+// Summary banner for the History tab (same look as the Today card): overall completion and one bar per week.
+function historyHero(stats) {
+  const got = stats.reduce((n, x) => n + x.got, 0), need = stats.reduce((n, x) => n + x.need, 0);
+  const pct = need ? Math.round((got / need) * 100) : 0;
+  const missed = stats.reduce((n, x) => n + weekStats(x.ws).missed, 0);
+  const bars = [...stats].reverse().map((x) => // oldest to newest
+    el("div", { class: "seg-bar", title: `${fmtShort(x.ws)} – ${fmtShort(addDays(x.ws, 6))}: ${x.pct}%` },
+      el("div", { class: "seg-track" }, el("i", { class: x.pct >= 100 ? "full" : "", style: `width:${x.pct}%` })),
+      el("span", {}, x.w === 0 ? "This wk" : fmtShort(x.ws))));
+  return el("div", { class: "hero card" },
+    el("div", { class: "hero-top" },
+      el("div", {}, el("strong", { class: "hero-date" }, `Last ${stats.length} weeks`), el("div", { class: "muted" }, "Weeks run Sun–Sat, BC time")),
+      el("span", { class: "hero-clock" }, `${pct}%`)),
+    el("div", { class: "hero-prog" }, el("b", {}, String(got)), ` / ${need} surveys completed`),
+    el("div", { class: "seg-bars" }, bars),
+    el("div", { class: "hero-foot" },
+      el("span", { class: `hero-next ${missed ? "" : "done"}` }, missed ? `${missed} survey${missed === 1 ? "" : "s"} missed` : "No missed surveys")));
 }
 
 // ---------- weekly report (CSV) ----------
@@ -502,13 +571,24 @@ function renderAccounts() {
         el("button", { class: "small primary", ...dis, onclick: () => approveRequest(q) }, "Approve"),
         el("button", { class: "small danger", ...dis, onclick: () => declineRequest(q) }, "Decline"))));
 
+  const roleCount = (r) => state.users.filter((u) => (u.role || "Employee") === r).length;
+  const hero = el("div", { class: "hero card" },
+    el("div", { class: "hero-top" },
+      el("div", {}, el("strong", { class: "hero-date" }, "People"), el("div", { class: "muted" }, "Who can log in and what they can do")),
+      el("span", { class: "hero-clock" }, String(state.users.length))),
+    el("div", { class: "hero-tiles" }, ROLES.map((r) =>
+      el("div", { class: "hero-tile" }, el("b", {}, String(roleCount(r))), el("span", {}, r === "Employee" ? "Employees" : `${r}s`)))),
+    el("div", { class: "hero-foot" },
+      el("span", { class: `hero-next ${reqs.length ? "open" : ""}` }, reqs.length ? `${reqs.length} account request${reqs.length === 1 ? "" : "s"} waiting` : "No pending requests"),
+      el("button", { class: "chip small hero-week lead-ic", type: "button", onclick: exportData }, ic("download"), "Export data")));
+
   root.replaceChildren(
     tzBanner(),
+    hero,
     ...(reqs.length ? [el("h2", { class: "sec" }, `Account requests (${reqs.length})`), ...reqs] : []),
     form,
     ...(dupNote ? [dupNote] : []),
-    ...(list.length ? list : [el("p", { class: "muted" }, "No accounts yet.")]),
-    el("p", {}, el("button", { class: "small", onclick: exportData }, "Export all data (JSON)"))
+    ...(list.length ? list : [el("p", { class: "muted" }, "No accounts yet.")])
   );
 }
 async function approveRequest(q) {
@@ -657,13 +737,6 @@ $("#request-form").addEventListener("submit", async (e) => {
   btn.disabled = false;
 });
 $("#login-pin").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, ""); });
-$("#who").addEventListener("click", async () => {
-  if (!confirm(`Log out ${state.me?.name || ""}?`)) return;
-  try { await api("/logout", { method: "POST" }); } catch {}
-  state.me = null; state.users = []; state.today = []; state.history = [];
-  render();
-});
-
 // ---------- tabs ----------
 function setTab(name) {
   state.tab = name;
@@ -681,15 +754,158 @@ function applyTheme(mode) {
   const dark = mode === "dark" || (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.querySelector('meta[name="theme-color"]').content = dark ? "#0b1220" : "#0047BA";
   $("#theme").replaceChildren(ic(THEME_ICON[mode][0]), THEME_ICON[mode][1]);
+  document.querySelectorAll("#me-theme button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
 }
 function currentTheme() { try { return localStorage.getItem(THEME_KEY) || "auto"; } catch { return "auto"; } }
-$("#theme").addEventListener("click", () => {
-  const next = { auto: "light", light: "dark", dark: "auto" }[currentTheme()];
-  try { localStorage.setItem(THEME_KEY, next); } catch {}
-  applyTheme(next);
-});
+function setTheme(mode) {
+  try { localStorage.setItem(THEME_KEY, mode); } catch {}
+  applyTheme(mode);
+}
+// Logged-out screen: the header chip cycles through the modes. Logged in: the Account menu has a 3-way control.
+$("#theme").addEventListener("click", () => setTheme({ auto: "light", light: "dark", dark: "auto" }[currentTheme()]));
+$("#me-theme").replaceChildren(...Object.entries(THEME_ICON).map(([mode, [icon, label]]) =>
+  el("button", { type: "button", class: "opt", "data-mode": mode, onclick: () => setTheme(mode) }, ic(icon), label)));
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyTheme(currentTheme()));
 applyTheme(currentTheme());
+
+// ---------- account menu (profile, notifications, log out) ----------
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const pushOK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const urlB64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+let nPrefs = { days: 127, slots: 15, on_open: 1, on_closing: 1 };
+let vapidKey = null;
+
+async function deviceSub() {
+  if (!pushOK) return null;
+  try { return await (await navigator.serviceWorker.ready).pushManager.getSubscription(); } catch { return null; }
+}
+const toggleBit = (mask, i) => mask ^ (1 << i);
+
+function paintPrefs() {
+  $("#n-open").checked = !!nPrefs.on_open;
+  $("#n-closing").checked = !!nPrefs.on_closing;
+  $("#n-days").replaceChildren(...DAY_NAMES.map((name, i) =>
+    el("button", {
+      type: "button", class: "opt day", "aria-label": name, "aria-pressed": String(!!(nPrefs.days & (1 << i))),
+      onclick: () => { nPrefs.days = toggleBit(nPrefs.days, i); paintPrefs(); savePrefs(); },
+    }, name[0])));
+  $("#n-slots").replaceChildren(...SLOTS.map((n) =>
+    el("button", {
+      type: "button", class: "slot-opt", "aria-pressed": String(!!(nPrefs.slots & (1 << (n - 1)))),
+      onclick: () => { nPrefs.slots = toggleBit(nPrefs.slots, n - 1); paintPrefs(); savePrefs(); },
+    }, el("strong", {}, `Survey ${n}`), el("span", { class: "muted" }, `${fmt12(SCHEDULE[n].start)} – ${fmt12(SCHEDULE[n].end)}`))));
+}
+async function savePrefs() {
+  try { await api("/push", { method: "PUT", body: JSON.stringify(nPrefs) }); toast("Saved.", 1200); }
+  catch (ex) { toast(ex.message || "Could not save."); }
+}
+async function paintDevice() {
+  const sw = $("#n-device"), hint = $("#n-hint");
+  const sub = await deviceSub();
+  const blocked = pushOK && Notification.permission === "denied";
+  const on = !!sub && pushOK && Notification.permission === "granted";
+  sw.checked = on;
+  sw.disabled = !pushOK || blocked;
+  hint.hidden = pushOK && !blocked;
+  hint.textContent = !pushOK
+    ? "This browser can't show notifications. On iPhone or iPad, add the app to your Home Screen first, then open it from there."
+    : "Notifications are blocked for this site. Allow them in your browser settings.";
+  $("#n-opts").classList.toggle("off", !on);
+  $("#n-opts").querySelectorAll("input, button").forEach((c) => { c.disabled = !on; });
+  return sub;
+}
+async function loadNotify() {
+  try {
+    const r = await api("/push");
+    vapidKey = r.key; nPrefs = r.prefs;
+  } catch (ex) { toast(ex.message); }
+  paintPrefs();
+  const sub = await paintDevice();
+  // Re-claim this device for the logged-in user (covers a shared phone whose previous user never logged out).
+  if (sub && Notification.permission === "granted") {
+    const k = sub.toJSON().keys;
+    api("/push", { method: "POST", body: JSON.stringify({ endpoint: sub.endpoint, keys: k }) }).catch(() => {});
+  }
+}
+$("#n-device").addEventListener("change", async (e) => {
+  const sw = e.target;
+  sw.disabled = true;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const existing = await reg.pushManager.getSubscription();
+    if (!sw.checked) {
+      if (existing) { await api("/push", { method: "DELETE", body: JSON.stringify({ endpoint: existing.endpoint }) }); await existing.unsubscribe(); }
+      toast("Notifications off for this device.");
+    } else {
+      if ((await Notification.requestPermission()) !== "granted") throw new Error("Notifications were not allowed.");
+      if (!vapidKey) throw new Error("Notifications are not set up on the server yet.");
+      const s = existing || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64(vapidKey) });
+      await api("/push", { method: "POST", body: JSON.stringify({ endpoint: s.endpoint, keys: s.toJSON().keys }) });
+      toast("Notifications on for this device.");
+      try { localStorage.setItem(PROMO_KEY, "1"); } catch {}
+    }
+  } catch (ex) { toast(ex.message || "Could not change notifications.", 4000); }
+  await paintDevice();
+});
+$("#n-open").addEventListener("change", (e) => { nPrefs.on_open = e.target.checked ? 1 : 0; savePrefs(); });
+$("#n-closing").addEventListener("change", (e) => { nPrefs.on_closing = e.target.checked ? 1 : 0; savePrefs(); });
+
+// While the Account sheet is open the page behind it must not scroll.
+const lockScroll = (on) => { document.documentElement.classList.toggle("modal-open", on); document.body.classList.toggle("modal-open", on); };
+
+function openAccount() {
+  if (!state.me) return;
+  $("#me-name").textContent = state.me.name;
+  const role = $("#me-role");
+  role.textContent = state.me.role;
+  role.className = `role role-${state.me.role.toLowerCase()}`;
+  applyTheme(currentTheme());
+  $("#account-sheet").hidden = false;
+  lockScroll(true);
+  $("#account-sheet").querySelector(".me-sheet").scrollTop = 0;
+  $("#me-close").focus();
+  loadNotify();
+}
+const closeAccount = (refocus = true) => {
+  $("#account-sheet").hidden = true;
+  $("#account-sheet").querySelector(".me-sheet").style.transform = "";
+  lockScroll(false);
+  if (refocus === true) $("#account").focus();
+};
+$("#me-close").replaceChildren(ic("x"));
+$("#logout").replaceChildren(ic("log-out"), "Log out");
+$("#account").addEventListener("click", openAccount);
+(() => {
+  const sheet = $("#account-sheet").querySelector(".me-sheet");
+  let y0 = null;
+  const start = (e) => { y0 = e.touches[0].clientY; sheet.style.transition = "none"; };
+  const move = (e) => { if (y0 == null) return; const dy = Math.max(0, e.touches[0].clientY - y0); sheet.style.transform = `translateY(${dy}px)`; };
+  const end = (e) => {
+    if (y0 == null) return;
+    const dy = (e.changedTouches[0]?.clientY ?? y0) - y0; y0 = null;
+    sheet.style.transition = "";
+    if (dy > 90) closeAccount(); else sheet.style.transform = "";
+  };
+  for (const part of [sheet.querySelector(".me-grab"), sheet.querySelector(".me-head")]) {
+    part.addEventListener("touchstart", start, { passive: true });
+    part.addEventListener("touchmove", move, { passive: true });
+    part.addEventListener("touchend", end);
+    part.addEventListener("touchcancel", end);
+  }
+})();
+$("#me-close").addEventListener("click", () => closeAccount());
+$("#me-done").addEventListener("click", () => closeAccount());
+$("#account-sheet").addEventListener("click", (e) => { if (e.target.id === "account-sheet") closeAccount(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#account-sheet").hidden) closeAccount(); });
+$("#logout").addEventListener("click", async () => {
+  if (!confirm(`Log out ${state.me?.name || ""}?`)) return;
+  const sub = await deviceSub();
+  try { await api("/logout", { method: "POST", body: JSON.stringify({ endpoint: sub?.endpoint || null }) }); } catch {}
+  try { await sub?.unsubscribe(); } catch {}
+  closeAccount(false);
+  state.me = null; state.users = []; state.today = []; state.history = [];
+  render();
+});
 
 // ---------- live clock ----------
 // Re-reads the current time every second: updates the clock text, re-renders the schedule when the

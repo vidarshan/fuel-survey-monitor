@@ -16,3 +16,21 @@ self.addEventListener("fetch", (e) => {
       .catch(() => caches.match(e.request).then((r) => r || caches.match("/")))
   );
 });
+
+// Survey notifications: encrypted JSON payload {title, body, slot, kind} from the reminders Worker.
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch {}
+  e.waitUntil(self.registration.showNotification(d.title || "Survey reminder", {
+    body: d.body || "Open the app to check today's surveys.",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    tag: d.slot ? `survey-${d.slot}-${d.kind}` : "survey",
+    renotify: true,
+  }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) =>
+    cs.length ? cs[0].focus() : self.clients.openWindow("/")));
+});

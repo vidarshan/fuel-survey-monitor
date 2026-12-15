@@ -1,0 +1,18 @@
+# Cron Worker: every 5 minutes, sends survey notifications (window opens / closing soon) to subscribed devices.
+# Deploy: cd worker && npx wrangler deploy && npx wrangler secret put VAPID_PRIVATE_JWK < ../.vapid-private.json
+name = "fuel-survey-reminders"
+main = "reminders.js"
+compatibility_date = "2026-11-01"
+workers_dev = false # cron-only Worker: no public URL needed
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+VAPID_SUBJECT = "https://fuel-survey-monitor.pages.dev" # contact for push services (RFC 8292): the app URL
+VAPID_PUBLIC_KEY = "BLiC8IJkymehlAICzOJtB-OWztntCyWueMwWfjKoj7AhziJaifeOZfZrCU6OLBvdUtzkS_leFaj5IHc9sQijamo"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fuel-survey-db"
+database_id = "1600edbd-5406-488e-ae5d-31888c4a0b3f"

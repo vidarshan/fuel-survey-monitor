@@ -1,7 +1,7 @@
 // Generates public/icons.js from Lucide (ISC license, https://lucide.dev) so the app has inline SVG icons
 // with no runtime dependency. Run: npm i -D lucide-static && node scripts/build-icons.mjs
 import { readFileSync, writeFileSync } from "node:fs";
-const USED = ["user", "flame", "lock", "chart-column", "download", "sun", "moon", "sun-moon", "check", "x", "chevron-up", "chevron-down"];
+const USED = ["user", "flame", "lock", "chart-column", "download", "sun", "moon", "sun-moon", "check", "x", "chevron-up", "chevron-down", "bell", "bell-off", "log-out"];
 const inner = (name) => {
   const svg = readFileSync(`node_modules/lucide-static/icons/${name}.svg`, "utf8");
   return svg.slice(svg.indexOf(">", svg.indexOf("<svg")) + 1, svg.lastIndexOf("</svg>")).replace(/\s+/g, " ").trim();

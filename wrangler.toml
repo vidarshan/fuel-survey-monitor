@@ -6,3 +6,6 @@ pages_build_output_dir = "public"
 binding = "DB"
 database_name = "fuel-survey-db"
 database_id = "1600edbd-5406-488e-ae5d-31888c4a0b3f"
+
+[vars]
+VAPID_PUBLIC_KEY = "BLiC8IJkymehlAICzOJtB-OWztntCyWueMwWfjKoj7AhziJaifeOZfZrCU6OLBvdUtzkS_leFaj5IHc9sQijamo"

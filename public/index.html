@@ -15,9 +15,8 @@
 <body>
   <header>
     <h1>Fuel Survey Monitor</h1>
-    <div class="hdr-actions"><button id="theme" class="chip" type="button" aria-label="Change theme"></button><button id="who" class="chip" type="button"></button></div>
+    <div class="hdr-actions"><button id="theme" class="chip" type="button" aria-label="Change theme" hidden></button><button id="account" class="chip" type="button" aria-haspopup="dialog" aria-label="Account menu" hidden></button></div>
   </header>
-  <div id="daybar" role="progressbar" aria-label="Today's surveys completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
 
   <nav id="tabs">
     <button data-tab="today" class="active">Today</button>
@@ -30,6 +29,35 @@
     <section id="tab-history" hidden></section>
     <section id="tab-accounts" hidden></section>
   </main>
+
+  <div id="account-sheet" class="overlay" hidden>
+    <div class="sheet me-sheet" role="dialog" aria-modal="true" aria-labelledby="me-name">
+      <div class="me-grab" aria-hidden="true"><i></i></div>
+      <div class="me-head">
+        <div><h2 id="me-name"></h2><span id="me-role" class="role"></span></div>
+        <button id="me-close" class="chip" type="button" aria-label="Close"></button>
+      </div>
+      <section class="me-sec">
+        <h3>Appearance</h3>
+        <div id="me-theme" class="opt-row" role="group" aria-label="Theme"></div>
+      </section>
+      <section class="me-sec">
+        <h3>Notifications</h3>
+        <label class="switch-row"><span>Notify this device</span><input id="n-device" type="checkbox" role="switch"></label>
+        <p id="n-hint" class="muted" hidden></p>
+        <div id="n-opts">
+          <label class="check-row"><input id="n-open" type="checkbox"><span>When a survey window opens</span></label>
+          <label class="check-row"><input id="n-closing" type="checkbox"><span>Closing soon (40 min left, if not fully confirmed)</span></label>
+          <div class="me-label">Days</div>
+          <div id="n-days" class="opt-row" role="group" aria-label="Days of the week"></div>
+          <div class="me-label">Surveys</div>
+          <div id="n-slots" class="slot-list" role="group" aria-label="Surveys"></div>
+        </div>
+      </section>
+      <button id="me-done" class="primary" type="button">Done</button>
+      <button id="logout" class="danger" type="button"></button>
+    </div>
+  </div>
 
   <div id="login" class="overlay" hidden>
     <form class="sheet" id="login-form" autocomplete="on">

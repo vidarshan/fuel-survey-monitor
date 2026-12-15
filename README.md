@@ -32,3 +32,16 @@ The master passcode opens any manager account. Employees cannot use 1717 as thei
 
 ## Account requests (one time per database)
     npx wrangler d1 execute fuel-survey-db --remote --file=migrate-006-account-requests.sql
+
+## Notifications (one time per database)
+Staff choose their own notifications in the Account menu (top right): which days, which surveys, and whether to be told when a window opens and/or when it is about to close with stations unconfirmed.
+A small cron Worker (`worker/`) sends the pushes; it runs every 5 minutes and is free at this scale.
+
+    npx wrangler d1 execute fuel-survey-db --remote --file=migrate-007-push.sql
+    node scripts/gen-vapid.mjs              # only once; rewrites the public key in both wrangler.toml files
+    # edit VAPID_SUBJECT in worker/wrangler.toml to a real mailto: address
+    cd worker && npx wrangler deploy
+    npx wrangler secret put VAPID_PRIVATE_JWK < ../.vapid-private.json
+    cd .. && npm run deploy
+
+iPhone/iPad: push only works after the app is added to the Home Screen. Survey window times are duplicated in `worker/reminders.js`; keep them in sync with `SCHEDULE` in `public/app.js`.

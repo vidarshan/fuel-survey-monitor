@@ -238,23 +238,22 @@ function heroEl(date, done, total) {
   let next;
   const open = SLOTS.find((sl) => windowState(sl, date) === "open");
   const upcoming = SLOTS.find((sl) => windowState(sl, date) === "upcoming");
-  if (count >= total) next = ["All of today's surveys are done.", "done"];
-  else if (open) next = [`Survey ${open} closes in ${fmtDur(toMin(SCHEDULE[open].end) - nowMin)}`, "open"];
-  else if (upcoming) next = [`Next: Survey ${upcoming} opens in ${fmtDur(toMin(SCHEDULE[upcoming].start) - nowMin)}`, ""];
-  else next = ["Today's survey windows are closed.", ""];
+  if (count >= total) next = ["All surveys done today", "done"];
+  else if (open) next = [`Survey ${open} · ${fmtDur(toMin(SCHEDULE[open].end) - nowMin)} left`, "open"];
+  else if (upcoming) next = [`Survey ${upcoming} opens in ${fmtDur(toMin(SCHEDULE[upcoming].start) - nowMin)}`, ""];
+  else next = ["Today's windows are closed", ""];
 
   return el("div", { class: "hero card" },
     el("div", { class: "hero-top" },
-      el("div", {}, el("strong", { class: "hero-date" }, fmtDay(date)), el("div", { class: "muted" }, "BC time")),
-      el("span", { class: "hero-clock bc-clock" }, fmtClock())),
-    el("div", { class: "hero-prog" },
-      el("span", {}, el("b", {}, String(count)), ` / ${total} done today`)),
+      el("div", {}, el("strong", { class: "hero-date" }, fmtDay(date)),
+        el("div", { class: "muted" }, el("b", {}, String(count)), ` / ${total} done today`)),
+      el("div", { class: "hero-time" }, el("span", { class: "hero-clock bc-clock" }, fmtClock()), el("div", { class: "muted" }, "BC time"))),
     el("div", { class: "seg-bars" }, segs),
     el("div", { class: "hero-foot" },
       el("span", { class: `hero-next ${next[1]}` }, next[0]),
-      el("button", { class: "chip small hero-week", type: "button", "aria-expanded": String(dashOpen),
+      el("button", { class: "chip small hero-week", type: "button", title: "Weekly dashboard", "aria-expanded": String(dashOpen),
         onclick: () => { dashOpen = !dashOpen; renderToday(); } },
-        `This week ${weekPct}%`, ic(dashOpen ? "chevron-up" : "chevron-down"))));
+        `Week ${weekPct}%`, ic(dashOpen ? "chevron-up" : "chevron-down"))));
 }
 
 function renderToday() {

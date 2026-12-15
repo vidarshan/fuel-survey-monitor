@@ -434,3 +434,19 @@ button.dayb { cursor: pointer; }
 .day-detail { margin-top: 12px; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--blue) 6%, var(--card)); border: 1px solid var(--line); display: grid; gap: 12px; }
 .dd-title { font-weight: 600; }
 @media (max-width: 380px) { .sv-row { grid-template-columns: 56px 1fr 44px; gap: 8px; } .dc { width: 30px; height: 30px; } }
+
+/* Compact summary cards: smaller clock, tighter spacing */
+.hero.card { padding: 14px 16px; gap: 10px; }
+.hero-time { text-align: right; }
+.hero-clock { font-size: 1.3rem; }
+.hero .muted { font-size: .85rem; line-height: 1.25; }
+.hero .muted b { color: #fff; font-variant-numeric: tabular-nums; }
+.hero-date { font-size: 1.05rem; line-height: 1.25; }
+.hero-foot { padding-top: 10px; }
+.hero-next { font-size: .88rem; }
+.hero-week { min-height: 32px; padding: 4px 10px; font-size: .85rem; }
+.hero-foot { flex-wrap: nowrap; }
+.hero-next { flex: 1; min-width: 0; line-height: 1.25; }
+.hero-week { flex: none; }
+.hero-next { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 400px) { .hero-next { font-size: .8rem; } .hero-week { padding: 4px 8px; font-size: .8rem; } }

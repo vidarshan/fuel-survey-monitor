@@ -50,10 +50,11 @@
         <div id="n-opts">
           <label class="check-row"><input id="n-open" type="checkbox"><span>When a survey window opens</span></label>
           <label class="check-row"><input id="n-closing" type="checkbox"><span>Closing soon (40 min left, if not fully confirmed)</span></label>
-          <div class="me-label">Days</div>
+          <div class="me-label">Pick a day to set its surveys</div>
           <div id="n-days" class="opt-row" role="group" aria-label="Days of the week"></div>
-          <div class="me-label">Surveys</div>
-          <div id="n-slots" class="slot-list" role="group" aria-label="Surveys"></div>
+          <div id="n-day-label" class="me-label"></div>
+          <div id="n-slots" class="slot-list" role="group" aria-label="Surveys for the selected day"></div>
+          <button id="n-copy" class="small" type="button">Use this for every day</button>
         </div>
       </section>
       <button id="me-done" class="primary" type="button">Done</button>

@@ -814,7 +814,10 @@ applyTheme(currentTheme());
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const pushOK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const urlB64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
-let nPrefs = { days: 127, slots: 15, on_open: 1, on_closing: 1 };
+let nPrefs = { day_slots: 0xFFFFFFF, on_open: 1, on_closing: 1 }; // day_slots: 4-bit survey mask per day, Sunday = bits 0-3
+let nDay = new Date().getDay(); // day being edited in the Account sheet
+const daySlots = (d) => (nPrefs.day_slots >> (4 * d)) & 15;
+const popcount = (n) => (n & 1) + ((n >> 1) & 1) + ((n >> 2) & 1) + ((n >> 3) & 1);
 let vapidKey = null;
 
 async function deviceSub() {
@@ -826,17 +829,25 @@ const toggleBit = (mask, i) => mask ^ (1 << i);
 function paintPrefs() {
   $("#n-open").checked = !!nPrefs.on_open;
   $("#n-closing").checked = !!nPrefs.on_closing;
-  $("#n-days").replaceChildren(...DAY_NAMES.map((name, i) =>
-    el("button", {
-      type: "button", class: "opt day", "aria-label": name, "aria-pressed": String(!!(nPrefs.days & (1 << i))),
-      onclick: () => { nPrefs.days = toggleBit(nPrefs.days, i); paintPrefs(); savePrefs(); },
-    }, name[0])));
+  $("#n-days").replaceChildren(...DAY_NAMES.map((name, i) => {
+    const n = popcount(daySlots(i));
+    return el("button", {
+      type: "button", class: "opt day", "aria-label": `${name}: ${n ? `${n} survey${n === 1 ? "" : "s"}` : "none"}`, "aria-pressed": String(i === nDay), "data-on": n ? "1" : "0",
+      onclick: () => { nDay = i; paintPrefs(); },
+    }, el("span", {}, name[0]), el("small", {}, String(n)));
+  }));
+  $("#n-day-label").textContent = `Surveys on ${DAY_NAMES[nDay]}`;
   $("#n-slots").replaceChildren(...SLOTS.map((n) =>
     el("button", {
-      type: "button", class: "slot-opt", "aria-pressed": String(!!(nPrefs.slots & (1 << (n - 1)))),
-      onclick: () => { nPrefs.slots = toggleBit(nPrefs.slots, n - 1); paintPrefs(); savePrefs(); },
+      type: "button", class: "slot-opt", "aria-pressed": String(!!(daySlots(nDay) & (1 << (n - 1)))),
+      onclick: () => { nPrefs.day_slots ^= 1 << (4 * nDay + n - 1); paintPrefs(); savePrefs(); },
     }, el("strong", {}, `Survey ${n}`), el("span", { class: "muted" }, `${fmt12(SCHEDULE[n].start)} – ${fmt12(SCHEDULE[n].end)}`))));
 }
+$("#n-copy").addEventListener("click", () => {
+  const m = daySlots(nDay);
+  nPrefs.day_slots = 0; for (let d = 0; d < 7; d++) nPrefs.day_slots |= m << (4 * d);
+  paintPrefs(); savePrefs();
+});
 async function savePrefs() {
   try { await api("/push", { method: "PUT", body: JSON.stringify(nPrefs) }); toast("Saved.", 1200); }
   catch (ex) { toast(ex.message || "Could not save."); }
@@ -859,7 +870,7 @@ async function paintDevice() {
 async function loadNotify() {
   try {
     const r = await api("/push");
-    vapidKey = r.key; nPrefs = r.prefs;
+    vapidKey = r.key; nPrefs = r.prefs; nDay = new Date().getDay();
   } catch (ex) { toast(ex.message); }
   paintPrefs();
   const sub = await paintDevice();

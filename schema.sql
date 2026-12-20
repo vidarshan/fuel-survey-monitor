@@ -49,13 +49,15 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_push_subs_user ON push_subscriptions(user_id);
--- days: bit0 = Sunday .. bit6 = Saturday (127 = all). slots: bit0..bit3 = surveys 1..4 (15 = all).
+-- day_slots: 4-bit survey mask per day, day d (0 = Sunday .. 6 = Saturday) in bits 4d..4d+3, bit k = survey k+1
+-- (268435455 = all). days/slots are the legacy global masks (see migrate-008-notify-per-day.sql); no longer read.
 CREATE TABLE IF NOT EXISTS notify_prefs (
   user_id    INTEGER PRIMARY KEY REFERENCES users(id),
   days       INTEGER NOT NULL DEFAULT 127,
   slots      INTEGER NOT NULL DEFAULT 15,
   on_open    INTEGER NOT NULL DEFAULT 1,
-  on_closing INTEGER NOT NULL DEFAULT 1
+  on_closing INTEGER NOT NULL DEFAULT 1,
+  day_slots  INTEGER NOT NULL DEFAULT 268435455
 );
 CREATE TABLE IF NOT EXISTS push_log (
   date    TEXT NOT NULL,

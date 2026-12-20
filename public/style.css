@@ -240,6 +240,9 @@ button.nlink.n-done b { color: var(--done); } button.nlink.n-miss b { color: var
 .opt-row { display: flex; gap: 6px; }
 .opt { flex: 1; min-height: 40px; padding: 6px 4px; border-radius: 999px; font-weight: 600; font-size: .9rem; display: inline-flex; align-items: center; justify-content: center; }
 .opt .ic { margin-inline-end: .4em; }
+.opt.day { flex-direction: column; gap: 0; line-height: 1.15; min-height: 46px; }
+.opt.day small { font-size: .7rem; font-weight: 600; opacity: .7; }
+.opt.day[data-on="0"]:not([aria-pressed="true"]) { color: var(--muted); }
 .opt[aria-pressed="true"], .slot-opt[aria-pressed="true"] { background: color-mix(in srgb, var(--blue) 14%, var(--card)); border-color: var(--blue); color: var(--blue); }
 .slot-list { display: grid; gap: 6px; }
 .slot-opt { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; min-height: 44px; }

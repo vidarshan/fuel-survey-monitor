@@ -34,7 +34,7 @@ The master passcode opens any manager account. Employees cannot use 1717 as thei
     npx wrangler d1 execute fuel-survey-db --remote --file=migrate-006-account-requests.sql
 
 ## Notifications (one time per database)
-Staff choose their own notifications in the Account menu (top right): which days, which surveys, and whether to be told when a window opens and/or when it is about to close with stations unconfirmed.
+Staff choose their own notifications in the Account menu (top right): which surveys they want on each day of the week (e.g. Sunday evening only, Thursday morning only), and whether to be told when a window opens and/or when it is about to close with stations unconfirmed.
 A small cron Worker (`worker/`) sends the pushes; it runs every 5 minutes and is free at this scale.
 
     npx wrangler d1 execute fuel-survey-db --remote --file=migrate-007-push.sql
@@ -43,5 +43,10 @@ A small cron Worker (`worker/`) sends the pushes; it runs every 5 minutes and is
     cd worker && npx wrangler deploy
     npx wrangler secret put VAPID_PRIVATE_JWK < ../.vapid-private.json
     cd .. && npm run deploy
+
+**Already have notifications on?** Per-day surveys need one more migration. Run it *before* deploying the Worker and the site; it carries everyone's current days/surveys over unchanged:
+
+    npx wrangler d1 execute fuel-survey-db --remote --file=migrate-008-notify-per-day.sql
+    cd worker && npx wrangler deploy && cd .. && npm run deploy
 
 iPhone/iPad: push only works after the app is added to the Home Screen. Survey window times are duplicated in `worker/reminders.js`; keep them in sync with `SCHEDULE` in `public/app.js`.

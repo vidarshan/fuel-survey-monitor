@@ -72,7 +72,7 @@ async function run(env) {
   const done = Object.fromEntries(counts.map((r) => [r.slot, r.n]));
   const { results: subs } = await env.DB.prepare(
     `SELECT s.endpoint, s.p256dh, s.auth, s.user_id,
-            COALESCE(p.days, 127) AS days, COALESCE(p.slots, 15) AS slots, COALESCE(p.on_open, 1) AS on_open, COALESCE(p.on_closing, 1) AS on_closing
+            COALESCE(p.day_slots, 268435455) AS day_slots, COALESCE(p.on_open, 1) AS on_open, COALESCE(p.on_closing, 1) AS on_closing
        FROM push_subscriptions s JOIN users u ON u.id = s.user_id AND u.active = 1
        LEFT JOIN notify_prefs p ON p.user_id = s.user_id`
   ).all();
@@ -91,7 +91,7 @@ async function run(env) {
     // Group devices by user; each user is notified once per (date, slot, kind), on all their devices.
     const byUser = new Map();
     for (const s of subs) {
-      if (!(s.days & (1 << dow)) || !(s.slots & (1 << (slot - 1))) || !(kind === "open" ? s.on_open : s.on_closing)) continue;
+      if (!(((s.day_slots >> (4 * dow)) & 15) & (1 << (slot - 1))) || !(kind === "open" ? s.on_open : s.on_closing)) continue;
       if (already.has(`${slot}|${kind}|${s.user_id}`)) continue;
       (byUser.get(s.user_id) || byUser.set(s.user_id, []).get(s.user_id)).push(s);
     }

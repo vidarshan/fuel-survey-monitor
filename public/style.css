@@ -74,14 +74,12 @@ form.add input { flex: 1; min-width: 0; }
 [hidden] { display: none !important; }
 
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-.card { border-left: 3px solid var(--blue); }
 .win { margin-left: 8px; font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); vertical-align: middle; }
 .win-open { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 .fuels { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .fuel { font-size: .8rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); }
 .fuel-diesel { background: color-mix(in srgb, var(--pend) 18%, transparent); color: var(--pend); }
 .fuel-propane { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
-.slot-open { border-left-color: var(--accent); }
 .station { padding: 10px 0; border-top: 1px solid var(--line); }
 .station:first-of-type { margin-top: 4px; }
 .dot.partial { background: transparent; border: 2px solid var(--pend); color: var(--pend); font-size: .65rem; }
@@ -332,7 +330,7 @@ nav#tabs button.active { background: none; color: var(--text); border-bottom-col
 nav#tabs button:hover:not(.active) { color: var(--text); }
 
 /* ---- Today summary card ---- */
-.hero { padding: 16px; display: grid; gap: 12px; border-left-width: 1px; margin-bottom: 12px; }
+.hero { padding: 16px; display: grid; gap: 12px; margin-bottom: 12px; }
 .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .hero-date { font-size: 1.15rem; display: block; }
 .hero-clock { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--blue); line-height: 1.1; }
@@ -351,7 +349,7 @@ nav#tabs button:hover:not(.active) { color: var(--text); }
 .hero-week { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 12px; }
 .hero-week .ic { margin: 0 0 0 .35em; }
 .dash-panel { margin-bottom: 12px; }
-.dash-panel .card { border-left-width: 1px; }
+.dash-panel .card { }
 
 /* Summary card: a solid brand-blue banner, clearly different from the white survey cards below it */
 .hero.card {
@@ -464,3 +462,36 @@ button.dayb { cursor: pointer; }
 .ring.full .ring-arc { stroke: var(--done); }
 .ring b { font-size: .8rem; font-variant-numeric: tabular-nums; }
 .ring.full b { color: var(--done); }
+
+/* Survey card v2: grouped station panel, multi-select, richer header */
+.slot-sub { font-size: .9rem; display: flex; align-items: center; }
+.slot-sub .ic { width: 1em; height: 1em; margin-inline-end: .4em; }
+.slot-open .slot-sub { color: var(--accent); font-weight: 600; }
+.slot-open .slot-sub b { font-weight: 700; }
+.slot-open .slot-sub.soon { color: var(--pend); }
+.win-miss { background: color-mix(in srgb, var(--miss) 14%, transparent); border-color: transparent; color: var(--miss); }
+.win-done { background: color-mix(in srgb, var(--done) 16%, transparent); border-color: transparent; color: var(--done); }
+.st-list { margin-top: 8px; border-radius: 12px; background: color-mix(in srgb, var(--text) 4%, var(--card)); border: 1px solid var(--line); overflow: hidden; }
+.st-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; }
+.st-row + .st-row { border-top: 1px solid var(--line); }
+.st-lg { position: relative; flex: none; }
+.st-badge { position: absolute; right: -5px; bottom: -5px; width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--done); color: #fff; border: 2px solid var(--card); font-style: normal; }
+.st-badge .ic { width: .7rem; height: .7rem; margin: 0; stroke-width: 3; }
+.st-stat { font-size: .85rem; }
+.st-row .st-name .muted { font-size: .9rem; }
+.st-row > button { min-height: 44px; min-width: 76px; } /* comfortable thumb targets on phones */
+.st-row > button.locked { border-style: dashed; color: var(--muted); cursor: default; display: inline-flex; align-items: center; justify-content: center; }
+.st-row > button.locked .ic { width: 1em; height: 1em; margin-inline-end: .4em; }
+.pick { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pick:has(input:checked) { background: color-mix(in srgb, var(--blue) 9%, transparent); }
+.pick input { appearance: none; -webkit-appearance: none; flex: none; width: 26px; height: 26px; min-height: 0; padding: 0; margin: 0; border-radius: 50%;
+  border: 2px solid var(--muted); background: transparent; display: grid; place-items: center; cursor: pointer; }
+.pick input::after { content: ""; width: 12px; height: 7px; margin-top: -3px; border-left: 2.5px solid #fff; border-bottom: 2.5px solid #fff; transform: rotate(-45deg) scale(0); transition: transform .12s; }
+.pick input:checked { background: var(--blue); border-color: var(--blue); }
+.pick input:checked::after { transform: rotate(-45deg) scale(1); }
+:root[data-theme="dark"] .pick input:checked::after { border-color: var(--bg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pick input:checked::after { border-color: var(--bg); } }
+.pick input:disabled { opacity: .5; }
+.pickbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.pickbar button { flex: 1 1 0; min-height: 48px; } /* Select and Done: same size, side by side */

@@ -272,6 +272,8 @@ function progressRing(n, total) {
   return el("span", { class: `ring ${n === total ? "full" : ""}`, role: "img", "aria-label": `${n} of ${total} confirmed` }, svg, el("b", {}, `${n}/${total}`));
 }
 
+const picks = new Map(); // `${date}|${slot}` -> Set of station ids ticked for a bulk Done (survives the per-minute re-render)
+
 function renderToday() {
   const root = $("#tab-today");
   const date = bcToday();
@@ -288,33 +290,71 @@ function renderToday() {
     ...[...SLOTS].sort((a, b) => (windowState(b, date) === "open") - (windowState(a, date) === "open")).map((slot) => {
       const sc = SCHEDULE[slot];
       const ws = windowState(slot, date);
-      const wsLabel = { open: "Open now", upcoming: "Upcoming", closed: "Window closed" }[ws];
       const sts = stationsFor(slot);
       const n = sts.filter((st) => done.has(`${slot}|${st.id}`)).length;
+      const range = `${fmt12(sc.start)} – ${fmt12(sc.end)}`;
+      const allDone = n === sts.length;
+      // Status pill: all done (green) / N missed (red, window over) / otherwise the window state.
+      const pill = allDone ? ["All done", "win-done"]
+        : ws === "closed" ? [`${sts.length - n} missed`, "win-miss"]
+        : ws === "open" ? ["Open now", "win-open"] : ["Upcoming", "win-upcoming"];
+      // Line under the title: live countdown while open (amber in the last 40 min), "opens in" before it starts.
+      const mins = date === bcClock().date ? (ws === "open" ? toMin(sc.end) - bcClock().min : toMin(sc.start) - bcClock().min) : 0;
+      const span = (m) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}` : `${Math.max(m, 1)}m`);
+      const sub = ws === "open" && date === bcClock().date
+        ? el("div", { class: `slot-sub${mins <= 40 && !allDone ? " soon" : ""}` }, ic("clock"), `Closes ${fmt12(sc.end)} · `, el("b", {}, `${span(mins)} left`))
+        : ws === "upcoming" && date === bcClock().date
+          ? el("div", { class: "slot-sub muted" }, `${range} · opens in ${span(mins)}`)
+          : el("div", { class: "slot-sub muted" }, range);
+
+      // Multi-select: tick several pending stations, then one Done confirms them together.
+      const pending = sts.filter((st) => !done.has(`${slot}|${st.id}`));
+      const key = `${date}|${slot}`;
+      const picked = (picks.get(key) || new Set());
+      for (const id of [...picked]) if (!pending.some((st) => st.id === id)) picked.delete(id); // confirmed by someone else meanwhile
+      picks.set(key, picked);
+      const bar = el("div", { class: "pickbar" });
+      const paintBar = () => {
+        const all = picked.size === pending.length;
+        const selAll = el("button", { type: "button", ...(editable ? {} : { disabled: "" }),
+          onclick: () => { picked.clear(); if (!all) pending.forEach((st) => picked.add(st.id)); card.querySelectorAll(".pick input").forEach((i) => { i.checked = picked.has(i.dataset.id); }); paintBar(); } },
+          all ? "Clear" : pending.length > 1 ? "Select all" : "Select");
+        const go = el("button", { type: "button", class: "primary", ...(editable && picked.size ? {} : { disabled: "" }),
+          onclick: () => confirmSlots(date, slot, pending.filter((st) => picked.has(st.id))) }, picked.size ? `Done · ${picked.size}` : "Done");
+        bar.replaceChildren(selAll, go);
+      };
+
       // Open card: a gentle pulsing glow. The negative delay keeps the pulse in phase when the card is re-rendered each minute.
-      return el("div", { class: `card slot-${ws}`, ...(ws === "open" ? { style: `animation-delay:-${Date.now() % 2800}ms` } : {}) },
+      const card = el("div", { class: `card slot-${ws}${allDone ? " all-done" : ""}`, ...(ws === "open" ? { style: `animation-delay:-${Date.now() % 2800}ms` } : {}) },
         el("div", { class: "row" },
           el("div", { class: "slot-head" },
-            el("div", { class: "slot-title" }, el("strong", {}, `Survey ${slot}`), el("span", { class: `win win-${ws}` }, wsLabel)),
-            el("div", { class: "muted" }, `${fmt12(sc.start)} – ${fmt12(sc.end)}`)),
+            el("div", { class: "slot-title" }, el("strong", {}, `Survey ${slot}`), el("span", { class: `win ${pill[1]}` }, pill[0])),
+            sub),
           progressRing(n, sts.length)),
         el("div", { class: "fuels" }, fuelsFor(slot, date).map((f) => el("span", { class: `fuel fuel-${f.toLowerCase()}` }, f))),
         fuelsFor(slot, date).includes("Propane") ? el("div", { class: "propane-note" }, ic("flame"), "Tuesday: Propane must be surveyed in this survey as well.") : null,
-        ...sts.map((st) => {
+        el("div", { class: "st-list" }, ...sts.map((st) => {
           const r = done.get(`${slot}|${st.id}`);
-          return el("div", { class: "row station" },
-            el("div", { class: `st-logo st-${st.id}` }, el("img", { src: st.icon, alt: "", draggable: "false" })),
-            el("div", { class: "grow" },
-              el("div", {}, el("strong", {}, st.name), el("span", { class: "muted" }, ` · ${st.addr}`)),
-              r
-                ? el("div", { class: "status-done" }, ic("check"), `${r.user_name} · ${fmtTime(r.confirmed_at)}`)
-                : el("div", { class: ws === "closed" ? "status-missed" : "status-pending" }, ws === "closed" ? "Not confirmed" : "Pending")),
-            r
-              ? mayEdit(date, r)
-                ? el("button", { class: "small", ...(editable ? {} : { disabled: "" }), onclick: () => undo(date, slot, st) }, "Undo")
-                : el("span", { class: "lockbadge", title: `Only ${r.user_name}, a supervisor or a manager can undo this` }, ic("lock"), "Locked")
-              : el("button", { class: "primary small", ...(editable ? {} : { disabled: "" }), onclick: () => confirmSlot(date, slot, st) }, "Done"));
-        }));
+          const name = el("div", { class: "st-name" }, el("strong", {}, st.name), el("span", { class: "muted" }, ` · ${st.addr}`));
+          if (r) {
+            return el("div", { class: "st-row" },
+              el("div", { class: "st-lg" }, el("div", { class: `st-logo st-${st.id}` }, el("img", { src: st.icon, alt: "", draggable: "false" })), el("i", { class: "st-badge" }, ic("check"))),
+              el("div", { class: "grow" }, name, el("div", { class: "st-stat status-done" }, `${r.user_name} · ${fmtTime(r.confirmed_at)}`)),
+              mayEdit(date, r)
+                ? el("button", { type: "button", class: "small", ...(editable ? {} : { disabled: "" }), onclick: () => undo(date, slot, st) }, "Undo")
+                : el("button", { type: "button", class: "small locked", "aria-disabled": "true", onclick: () => toast(`Only ${r.user_name}, a supervisor or a manager can undo this.`, 3500) }, ic("lock"), "Locked"));
+          }
+          const box = el("input", { type: "checkbox", "data-id": st.id, "aria-label": `Select ${st.name}`, ...(editable ? {} : { disabled: "" }),
+            ...(picked.has(st.id) ? { checked: "" } : {}),
+            onchange: (e) => { e.target.checked ? picked.add(st.id) : picked.delete(st.id); paintBar(); } });
+          return el("label", { class: "st-row pick" },
+            el("div", { class: "st-lg" }, el("div", { class: `st-logo st-${st.id}` }, el("img", { src: st.icon, alt: "", draggable: "false" }))),
+            el("div", { class: "grow" }, name, el("div", { class: ws === "closed" ? "st-stat status-missed" : "st-stat status-pending" }, ws === "closed" ? "Not confirmed" : "Pending")),
+            box);
+        })),
+        pending.length ? bar : null);
+      if (pending.length) paintBar();
+      return card;
     })
   );
 }
@@ -673,12 +713,13 @@ const CHECKLIST = [
   null, // All required fuel grades completed (filled in per survey)
   "Observed prices are correct",
 ];
-function askConfirm(slot, st, date = bcToday()) {
+function askConfirm(slot, sts, date = bcToday()) {
   return new Promise((resolve) => {
     const box = $("#confirm");
     const sc = SCHEDULE[slot];
-    $("#confirm-title").textContent = `Confirm Survey ${slot} · ${st.name}`;
-    $("#confirm-sub").textContent = `${st.addr} · ${fmt12(sc.start)} – ${fmt12(sc.end)} BC time · ${fuelsFor(slot, date).join(", ")}`;
+    const one = sts.length === 1;
+    $("#confirm-title").textContent = one ? `Confirm Survey ${slot} · ${sts[0].name}` : `Confirm Survey ${slot} · ${sts.length} stations`;
+    $("#confirm-sub").textContent = `${one ? sts[0].addr : sts.map((x) => x.name).join(", ")} · ${fmt12(sc.start)} – ${fmt12(sc.end)} BC time · ${fuelsFor(slot, date).join(", ")}${one ? "" : ". The checklist applies to every station."}`;
     const fuels = fuelsFor(slot, date);
     const items = CHECKLIST.map((t) => t ?? `All required fuel grades completed (${fuels.join(", ")})`);
     $("#confirm-list").replaceChildren(...items.map((t) => el("li", {}, el("span", { class: "tick", "aria-hidden": "true" }, ic("check")), t)));
@@ -704,15 +745,20 @@ function askConfirm(slot, st, date = bcToday()) {
 }
 
 // ---------- actions ----------
-async function confirmSlot(date, slot, st) {
+const confirmSlot = (date, slot, st) => confirmSlots(date, slot, [st]);
+async function confirmSlots(date, slot, sts) {
+  if (!sts.length) return;
   if (!canEdit()) return toast("Editing is disabled outside the BC time zone.");
   if (!state.me) return showLogin();
-  if (!(await askConfirm(slot, st, date))) return;
+  if (!(await askConfirm(slot, sts, date))) return;
   if (!canEdit()) return;
-  try {
-    await api("/surveys", { method: "POST", body: JSON.stringify({ date, slot, station: st.id }) });
-    toast(`Survey ${slot} · ${st.name} confirmed`);
-  } catch (e) { toast(e.message); }
+  const ok = [], failed = [];
+  for (const st of sts) { // one at a time: each station is its own record, and a failure on one must not stop the rest
+    try { await api("/surveys", { method: "POST", body: JSON.stringify({ date, slot, station: st.id }) }); ok.push(st); }
+    catch (e) { failed.push(`${st.name}: ${e.message}`); }
+  }
+  picks.delete(`${date}|${slot}`);
+  toast(failed.length ? failed.join(" · ") : ok.length === 1 ? `Survey ${slot} · ${ok[0].name} confirmed` : `Survey ${slot} · ${ok.length} stations confirmed`, failed.length ? 5000 : undefined);
   await refresh();
 }
 

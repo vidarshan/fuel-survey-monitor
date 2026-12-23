@@ -409,32 +409,43 @@ html.modal-open, body.modal-open { overflow: hidden; }
 main { padding-top: 14px; }
 #logout { border: 1.5px solid color-mix(in srgb, var(--miss) 60%, transparent); background: color-mix(in srgb, var(--miss) 8%, var(--card)); }
 
-/* ---- History week cards: per-survey bars + day strip ---- */
-#tab-history .card.week { padding: 16px; margin-bottom: 14px; }
-.sv-rows { display: grid; gap: 8px; margin: 14px 0 16px; }
-.sv-row { display: grid; grid-template-columns: 64px 1fr 48px; align-items: center; gap: 10px; font-size: .85rem; }
-.sv-l { color: var(--muted); font-weight: 600; }
-.sv-track { display: flex; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
-.sv-track i { display: block; height: 100%; }
-.sv-track .d { background: var(--done); }
-.sv-track .m { background: var(--miss); }
-.sv-n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
-.dots { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.dayb { display: grid; justify-items: center; gap: 4px; padding: 4px 0; min-height: 0; border: 0; background: none; border-radius: 12px; color: var(--muted); font-size: .72rem; font-weight: 600; }
-button.dayb { cursor: pointer; }
-.dayb.sel { background: color-mix(in srgb, var(--blue) 12%, transparent); }
-.dayb.is-today .dl { color: var(--accent); }
-.dc { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; border: 2px solid transparent; }
-.dc.done { background: var(--done); color: var(--bg); }
-.dc.partial { border-color: var(--pend); color: var(--pend); background: color-mix(in srgb, var(--pend) 14%, transparent); }
-.dc.missed { border-color: var(--miss); color: var(--miss); background: color-mix(in srgb, var(--miss) 12%, transparent); }
-.dc.pending { border: 2px dashed var(--muted); color: var(--muted); }
-.dc.future { border: 2px dotted var(--line); color: var(--line); }
-.dayb.is-future { opacity: .7; }
-.dayb:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
-.day-detail { margin-top: 12px; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--blue) 6%, var(--card)); border: 1px solid var(--line); display: grid; gap: 12px; }
+/* ---- History: collapsible week cards with a days x surveys grid ---- */
+#tab-history .card.wk { padding: 0; margin-bottom: 10px; overflow: hidden; }
+.wk-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 16px; border: 0; border-radius: 0; background: none; text-align: left; min-height: 56px; }
+.wk-t { flex: 1; display: grid; }
+.wk-t small { font-size: .85rem; }
+.wk-st { font-size: .85rem; font-weight: 600; display: inline-flex; align-items: center; gap: .3em; }
+.wk-st.ok { color: var(--done); }
+.wk-st.bad { color: var(--miss); }
+.wk-st .ic { width: 1em; height: 1em; stroke-width: 2.8; margin: 0; }
+.wk-head > .ic { color: var(--muted); }
+.wk-body { padding: 0 10px 8px; }
+.gh, .gr { display: grid; grid-template-columns: 64px repeat(4, 1fr); align-items: center; padding: 0 6px; }
+.gh { font-size: .75rem; font-weight: 600; color: var(--muted); text-align: center; padding-bottom: 4px; }
+.gr { min-height: 48px; width: 100%; border: 0; border-radius: 12px; background: none; text-align: center; }
+button.gr { cursor: pointer; }
+.gr.sel { background: color-mix(in srgb, var(--blue) 10%, transparent); }
+.gr:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.gd { text-align: left; font-weight: 600; }
+.gd small { margin-left: 4px; font-weight: 400; color: var(--muted); font-size: .85rem; }
+.gr.is-today .gd { color: var(--accent); }
+.gr.is-future .gd { color: var(--muted); font-weight: 500; }
+.m { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; margin: auto; color: #fff; }
+.m .ic { width: .95em; height: .95em; margin: 0; stroke-width: 3; }
+.m.ok { background: var(--done); }
+.m.no { background: var(--miss); }
+.m.part { background: conic-gradient(var(--pend) 0 62%, color-mix(in srgb, var(--pend) 25%, transparent) 0); }
+.m.now { width: 22px; height: 22px; border: 2px solid var(--accent); }
+.m.fut { width: 8px; height: 8px; background: var(--line); }
+:root[data-theme="dark"] .m { color: var(--bg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .m { color: var(--bg); } }
+.wk-key { display: flex; justify-content: center; gap: 14px; margin: 6px 0 2px; font-size: .78rem; color: var(--muted); }
+.wk-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+.k-ok { background: var(--done); } .k-part { background: var(--pend); } .k-no { background: var(--miss); }
+.wk-foot { display: flex; justify-content: center; padding: 10px 0 4px; }
+.day-detail { margin: 2px 6px 8px; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--blue) 6%, var(--card)); border: 1px solid var(--line); display: grid; gap: 12px; text-align: left; }
 .dd-title { font-weight: 600; }
-@media (max-width: 380px) { .sv-row { grid-template-columns: 56px 1fr 44px; gap: 8px; } .dc { width: 30px; height: 30px; } }
+@media (max-width: 380px) { .gh, .gr { grid-template-columns: 56px repeat(4, 1fr); } }
 
 /* Compact summary cards: smaller clock, tighter spacing */
 .hero.card { padding: 14px 16px; gap: 10px; }
